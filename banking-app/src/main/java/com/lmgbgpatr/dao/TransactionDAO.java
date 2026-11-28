@@ -10,7 +10,6 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Date;
 import java.sql.Timestamp;
 
 import javax.sql.DataSource;
@@ -88,7 +87,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
         ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
         try (Connection conn = dataSource.getConnection()) {
             Statement st = conn.createStatement();
-            ResultSet rs = st.executeQuery("SELECT * FROM accounts");
+            ResultSet rs = st.executeQuery("SELECT * FROM transactions");
             while (rs.next()) {
                 transactionList.add(
                     new Transaction(
