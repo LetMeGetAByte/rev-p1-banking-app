@@ -34,7 +34,7 @@ public class LogDAO implements DataAccessObject<Log> {
         ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement st = conn.prepareStatement(
-                "SELECT * FROM logs WHERE transactions.id = ?"
+                "SELECT * FROM logs WHERE logs.id = ?"
             );
             st.setInt(1, id);
             ResultSet rs = st.executeQuery();
