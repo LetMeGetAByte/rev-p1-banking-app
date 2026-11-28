@@ -15,12 +15,7 @@ import java.sql.Timestamp;
 import javax.sql.DataSource;
 
 import com.lmgbgpatr.dao.config.DatabaseConfig;
-import com.lmgbgpatr.dto.AccountType;
-import com.lmgbgpatr.dto.UserLevel;
-import com.lmgbgpatr.model.Account;
-import com.lmgbgpatr.model.User;
 import com.lmgbgpatr.model.Log;
-import com.lmgbgpatr.model.Transaction;
 
 
 public class LogDAO implements DataAccessObject<Log> {
@@ -39,7 +34,7 @@ public class LogDAO implements DataAccessObject<Log> {
         ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement st = conn.prepareStatement(
-                "SELECT * FROM logss WHERE transactions.id = ?"
+                "SELECT * FROM logs WHERE transactions.id = ?"
             );
             st.setInt(1, id);
             ResultSet rs = st.executeQuery();
