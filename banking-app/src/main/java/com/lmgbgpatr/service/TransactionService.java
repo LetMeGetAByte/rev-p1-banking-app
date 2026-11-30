@@ -10,7 +10,6 @@ import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 
 public class TransactionService {
-    private static 
     //deposit, withdraw, transfer
     //deposit: take in account and amount
     //desposit: hardcode the "origin account" that transfers money into the account we want to deposit
