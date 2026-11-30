@@ -6,7 +6,7 @@ import static dev.tamboui.toolkit.Toolkit.stack;
 import java.util.Iterator;
 
 import com.lmgbgpatr.service.Bridge;
-import com.lmgbgpatr.service.UserState;
+import com.lmgbgpatr.service.SessionContext;
 import com.lmgbgpatr.ui.states.AppState;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
@@ -31,7 +31,7 @@ public class App extends ToolkitApp implements AppContext {
         this.state = state;
         this.bridge = bridge;
         state.put("title", String.class, title);
-        state.put("user", UserState.class, UserState.instance());
+        state.put("user", SessionContext.class, SessionContext.instance());
 
         Renderable.setApp(this);
     }
@@ -84,7 +84,7 @@ public class App extends ToolkitApp implements AppContext {
     }
 
     private void pollLoginState() {
-        boolean authorized = Boolean.TRUE.equals(UserState.instance().authorized());
+        boolean authorized = Boolean.TRUE.equals(SessionContext.instance().authorized());
         ViewState top = peekView();
 
         if (authorized) {

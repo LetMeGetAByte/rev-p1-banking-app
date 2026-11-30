@@ -9,7 +9,7 @@ import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.textInput;
 
 import com.lmgbgpatr.dto.UserData;
-import com.lmgbgpatr.service.UserState;
+import com.lmgbgpatr.service.SessionContext;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.ViewState;
 
@@ -65,7 +65,7 @@ public final class LoginView extends Renderable {
             fnameState.text(),
             lnameState.text()
         );
-        UserState.instance().setUserData(credentials);
+        SessionContext.instance().setUserData(credentials);
         if (tabsState.selected() == 0) {
             ctx.getBridge().handleLogin();
         } else {
