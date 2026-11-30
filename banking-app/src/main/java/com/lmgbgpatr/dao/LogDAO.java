@@ -8,6 +8,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.OffsetDateTime;
 
 import com.lmgbgpatr.model.Log;
 import com.lmgbgpatr.model.Note;
@@ -106,7 +107,7 @@ public class LogDAO implements DataAccessObject<Log> {
             .append("employeeId", log.employeeId())
             .append("actionType", log.actionType())
             .append("affectedId", log.affectedId())
-            .append("timestamp", log.timestamp())
+            .append("timestamp", OffsetDateTime.from(log.timestamp().toInstant()))
             .append("details", log.details());
 
             collection.insertOne(doc);
