@@ -16,6 +16,7 @@ import com.lmgbgpatr.model.Transaction;
 public class TransactionService {
     private static final TransactionDAO transactionDao = new TransactionDAO();
     private static final AccountDAO accountDao = new AccountDAO();
+    
     //deposit, withdraw, transfer
     //deposit: take in account and amount
     //desposit: hardcode the "origin account" that transfers money into the account we want to deposit
@@ -23,12 +24,21 @@ public class TransactionService {
     public void transfer(int originId, int destId, double amount) {
         Account originAcc = accountDao.getByID(originId);
         Account destAcc = accountDao.getByID(destId);
-        accountDao.updateBalanceByID(originId, (originAcc.balance().subtract(new BigDecimal(amount))).doubleValue());
-        accountDao.updateBalanceByID(destId, (originAcc.balance().add(new BigDecimal(amount))).doubleValue());
+        BigDecimal decAmount = new BigDecimal(amount);
+        accountDao.updateBalanceByID(originId, (originAcc.balance().subtract(decAmount)).doubleValue());
+        accountDao.updateBalanceByID(destId, (originAcc.balance().add(decAmount)).doubleValue());
 
         Transaction myTransaction = new Transaction(0, originId, destId, amount, TransactionType.TRANSFER, OffsetDateTime.now());
         transactionDao.insert(myTransaction);
 
+    }
+    
+    public void deposit(int accountId, double amount) {
+        transfer(0, accountId, amount);
+    }
+
+    public void withdraw(int accountId, double amount) {
+        transfer(accountId, 0, amount);
     }
 
 }
