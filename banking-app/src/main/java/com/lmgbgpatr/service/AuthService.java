@@ -16,7 +16,7 @@ public class AuthService {
         PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
     private static final UserDAO dao = new UserDAO();
-    private static final UserState state = UserState.instance();
+    private static final SessionContext state = SessionContext.instance();
     private static final AuthService INSTANCE = new AuthService();
 
     private AuthService() {}
