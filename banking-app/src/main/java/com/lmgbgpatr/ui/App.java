@@ -5,8 +5,10 @@ import static dev.tamboui.toolkit.Toolkit.stack;
 
 import java.util.Iterator;
 
-import com.lmgbgpatr.service.Bridge;
+import com.lmgbgpatr.service.AuthService;
+import com.lmgbgpatr.service.QueryService;
 import com.lmgbgpatr.service.SessionContext;
+import com.lmgbgpatr.service.TransactionService;
 import com.lmgbgpatr.ui.states.AppState;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
@@ -23,29 +25,43 @@ import dev.tamboui.toolkit.element.Element;
 
 public class App extends ToolkitApp implements AppContext {
     
-    private ViewStack viewStack;
-    private final AppState state;
-    private final Bridge bridge;
+    private final AppState state = new AppState();
 
-    public App(String title, AppState state, Bridge bridge) {
-        this.state = state;
-        this.bridge = bridge;
+    private final AuthService authService = AuthService.instance();
+    private final TransactionService txService = TransactionService.instance();
+    private final QueryService queryService = QueryService.instance();
+
+    private ViewStack viewStack;
+
+    public App(String title) {
         state.put("title", String.class, title);
         state.put("user", SessionContext.class, SessionContext.instance());
 
         Renderable.setApp(this);
     }
 
-    public App(AppState state, Bridge bridge) {
-        this("Revature Banking App", state, bridge);
+    public App() {
+        this("Revature Banking App");
     }
 
-    public AppState getState() {
+    public AppState state() {
         return state;
     }
 
-    public Bridge getBridge() {
-        return bridge;
+    public AuthService authService() {
+        return authService;
+    }
+
+    public TransactionService txService() {
+        return txService;
+    }
+
+    public QueryService queryService() {
+        return queryService;
+    }
+
+    public void postNofity(NotifyState state) {
+        this.state.put("notify", NotifyState.class, state);
     }
 
     public void registerID(ViewState state, String id) {
@@ -84,7 +100,7 @@ public class App extends ToolkitApp implements AppContext {
     }
 
     private void pollLoginState() {
-        boolean authorized = Boolean.TRUE.equals(SessionContext.instance().authorized());
+        boolean authorized = Boolean.TRUE.equals(authService.isAuthorized());
         ViewState top = peekView();
 
         if (authorized) {

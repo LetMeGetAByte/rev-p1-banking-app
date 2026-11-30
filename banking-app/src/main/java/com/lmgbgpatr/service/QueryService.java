@@ -1,30 +1,18 @@
 package com.lmgbgpatr.service;
 
-import com.lmgbgpatr.dao.TransactionDAO;
-import com.lmgbgpatr.dto.TransactionType;
-import com.lmgbgpatr.dto.UserLevel;
-import com.lmgbgpatr.model.Account;
-import com.lmgbgpatr.model.User;
-import com.lmgbgpatr.model.Transaction;
-import com.lmgbgpatr.model.Log;
-import com.lmgbgpatr.model.Note;
-
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
-import java.util.HashSet;
-
-import javax.sql.DataSource;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
-import java.util.ArrayList;
 
 import com.lmgbgpatr.dao.AccountDAO;
-import com.lmgbgpatr.dao.TransactionDAO;
-import com.lmgbgpatr.dao.UserDAO;
 import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.dao.NoteDAO;
+import com.lmgbgpatr.dao.TransactionDAO;
+import com.lmgbgpatr.dao.UserDAO;
+import com.lmgbgpatr.model.Account;
+import com.lmgbgpatr.model.Transaction;
+import com.lmgbgpatr.model.User;
 
 public class QueryService {
 
@@ -35,6 +23,13 @@ public class QueryService {
     private static final NoteDAO noteDao = new NoteDAO();
 
     private static final SessionContext state = SessionContext.instance();
+    private static final QueryService INSTANCE = new QueryService();
+
+    private QueryService() {}
+
+    public static QueryService instance() {
+        return INSTANCE;
+    }
 
     private static boolean filterAccount(Set<Integer> whitelist, Account account) {
         return whitelist.contains(account.custID());
@@ -66,5 +61,10 @@ public class QueryService {
     public List<Transaction> getTransactions() {
         Set<Integer> accounts = getAccounts().stream().map(account -> account.custID()).collect(Collectors.toSet());
         return transactionDao.getAll().stream().filter(tx -> filterTx(accounts, tx)).toList();
+    }
+
+    @Override
+    public QueryService clone() throws UnsupportedOperationException {
+        throw new UnsupportedOperationException();
     }
 }

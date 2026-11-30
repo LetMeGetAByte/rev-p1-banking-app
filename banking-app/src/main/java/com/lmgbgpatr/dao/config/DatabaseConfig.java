@@ -12,7 +12,7 @@ public class DatabaseConfig {
 
     private static String buildURL(String user, String password, String host, String db) {
         return String.format(
-            "jdbc:postgresql://%s",
+            "jdbc:postgresql://%s/",
             host
         );
     }

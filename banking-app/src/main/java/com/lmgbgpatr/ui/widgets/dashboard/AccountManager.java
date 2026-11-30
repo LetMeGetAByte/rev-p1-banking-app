@@ -26,22 +26,14 @@ public class AccountManager extends Renderable {
     
     private static boolean needsRefresh = true;
 
-    // RetrievalRequest.ACCOUNTS will always return RetrievalResult<Account>
-    @SuppressWarnings("unchecked")
-    private static List<Account> retrieveAccounts() {
-        RetrievalResult<?> results = ctx.getBridge().handleRetrieval(RetrievalRequest.ACCOUNTS);
-
-        return (List<Account>) results.getAll();
-    }
-
     private static void storeSelectedAccount() {
-        ctx.getState().put("selectedAccount", Account.class, accounts.get(accountsList.selected()));
+        ctx.state().put("selectedAccount", Account.class, accounts.get(accountsList.selected()));
     }
 
     public static Element render() {
 
         if (needsRefresh) {
-            accounts = retrieveAccounts();
+            accounts = ctx.queryService().getAccounts();
 
             accountsAsStrings =
                 accounts

@@ -35,7 +35,7 @@ public class AccountView extends Renderable {
             .autoScroll();
 
     public static Element render() {
-        account = ctx.getState().get("selectedAccount", Account.class);
+        account = ctx.state().get("selectedAccount", Account.class);
 
         return dialog(
             "Account",

@@ -1,8 +1,5 @@
 package com.lmgbgpatr.service;
 
-import com.lmgbgpatr.dao.TransactionDAO;
-import com.lmgbgpatr.dto.TransactionType;
-
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
@@ -10,12 +7,21 @@ import javax.sql.DataSource;
 
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.TransactionDAO;
+import com.lmgbgpatr.dto.TransactionType;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 
 public class TransactionService {
+
     private static final TransactionDAO transactionDao = new TransactionDAO();
     private static final AccountDAO accountDao = new AccountDAO();
+    private static final TransactionService INSTANCE = new TransactionService();
+
+    private TransactionService() {}
+
+    public static final TransactionService instance() {
+        return INSTANCE;
+    }
     
     public void transfer(int originId, int destId, double amount) throws IllegalArgumentException {
 

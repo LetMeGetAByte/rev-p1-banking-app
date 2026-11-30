@@ -20,6 +20,10 @@ public class AuthService {
 
     private AuthService() {}
 
+    public static AuthService instance() {
+        return INSTANCE;
+    }
+
     /**
      * Verifies that text is ready to be sent to DAO.
      * <br>
@@ -34,18 +38,35 @@ public class AuthService {
 
         if (!text.equals(text.replaceAll("\\W", ""))) return "Cannot contain special characters.";
 
-        if (!text.equals(text.replaceAll("\\S+", ""))) return "Cannot contain whitespaces.";
+        if (!text.equals(text.replaceAll("\\s+", ""))) return "Cannot contain whitespaces.";
 
         return null;
+    }
+
+    private static String verifyPassword(String password) {
+        if (password == null) return "Cannot be null.";
+
+        if (password.isBlank()) return "Cannot be blank.";
+
+        return null;
+    }
+
+    public boolean isAuthorized() {
+        return state.isAuthorized();
     }
 
     public AuthResult register(String username, String password, String fname, String lname) {
         String verUN = verifyText(username);
         String verFN = verifyText(fname);
         String verLN = verifyText(lname);
+        String verPass = verifyPassword(password);
 
         if (verUN != null) {
             return new AuthResult("Username", verUN);
+        }
+
+        if (verPass != null) {
+            return new AuthResult("Password", verPass);
         }
 
         if (verFN != null) {
@@ -77,19 +98,24 @@ public class AuthService {
             return new AuthResult("Registration", "An unknown error occurred.");
         }
 
-        return null;
+        return new AuthResult("Registration", "Successfully registered. Please login.");
     }
 
     public AuthResult login(String username, String password) {
         String verUN = verifyText(username);
+        String verPass = verifyPassword(password);
 
         if (verUN != null) {
             return new AuthResult("Username", verUN);
         }
 
+        if (verPass != null) {
+            return new AuthResult("Password", verPass);
+        }
+
         User user = dao.getByUsername(username);
 
-        if (!encoder.matches(password, user.password())) {
+        if (user == null || !encoder.matches(password, user.password())) {
             return new AuthResult("Login", "Incorrect username or password.");
         }
 
@@ -105,11 +131,7 @@ public class AuthService {
         state.setID(user.id());
         state.setLevel(user.level());
 
-        return null;
-    }
-
-    public AuthService instance() {
-        return INSTANCE;
+        return new AuthResult("Login", String.format("Welcome, %s!", username));
     }
 
     @Override

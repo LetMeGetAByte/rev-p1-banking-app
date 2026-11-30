@@ -8,9 +8,11 @@ import static dev.tamboui.toolkit.Toolkit.tabs;
 import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.textInput;
 
+import com.lmgbgpatr.dto.AuthResult;
 import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.service.SessionContext;
 import com.lmgbgpatr.ui.Renderable;
+import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
 
 import dev.tamboui.style.Color;
@@ -58,19 +60,20 @@ public final class LoginView extends Renderable {
         return textInput(state).placeholder(label).id(labelID);
     }
 
-    private static void callCredSubmissionHandler() {
-        UserData credentials = new UserData(
-            usernameState.text(),
-            passwordState.text(),
-            fnameState.text(),
-            lnameState.text()
-        );
-        SessionContext.instance().setUserData(credentials);
+    private static void callService() {
+        AuthResult result;
         if (tabsState.selected() == 0) {
-            ctx.getBridge().handleLogin();
+            result = ctx.authService().login(usernameState.text(), passwordState.text());
         } else {
-            ctx.getBridge().handleRegistration();
+            result = ctx.authService().register(
+                usernameState.text(),
+                passwordState.text(),
+                fnameState.text(),
+                lnameState.text()
+            );
         }
+
+        ctx.postNofity(new NotifyState(result.subject(), result.desc(), false));
     }
 
     public static Element render() {
@@ -117,7 +120,7 @@ public final class LoginView extends Renderable {
                 } else if (event.code() == KeyCode.F2) {
                     tabsState.select(1);
                 } else if (event.isConfirm()) {
-                    callCredSubmissionHandler();
+                    callService();
                 } else if (event.isCancel()) {
                     ctx.quit();
                 } else {

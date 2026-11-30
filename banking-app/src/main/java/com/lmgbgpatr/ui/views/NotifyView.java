@@ -18,7 +18,7 @@ public class NotifyView extends Renderable {
     private static final Style STYLE = new Style(BorderType.PLAIN, Color.RESET, Color.RESET);
 
     protected static void dismiss() {
-        ctx.getState().remove("notify", NotifyState.class);
+        ctx.state().remove("notify", NotifyState.class);
     }
 
     public static Element render() {
@@ -26,8 +26,8 @@ public class NotifyView extends Renderable {
     }
 
     public static Element render(Style style) {
-        NotifyState notify = ctx.getState().get("notify", NotifyState.class);
-        Integer messageWidth = (int) (CharWidth.of(notify.message()) * 1.1);
+        NotifyState notify = ctx.state().get("notify", NotifyState.class);
+        Integer messageWidth = (int) (CharWidth.of(notify.message()) * 1.1) + 1;
 
         return dialog(notify.title(),
             text(notify.message()).centered()
