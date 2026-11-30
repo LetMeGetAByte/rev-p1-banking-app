@@ -17,10 +17,6 @@ public class TransactionService {
     private static final TransactionDAO transactionDao = new TransactionDAO();
     private static final AccountDAO accountDao = new AccountDAO();
     
-    //deposit, withdraw, transfer
-    //deposit: take in account and amount
-    //desposit: hardcode the "origin account" that transfers money into the account we want to deposit
-    //transfer: takes in 2 accounts, first the giving account, 2nd the taking account, and the amount, then updates both of them, and inserts a new transaction with all the data
     public void transfer(int originId, int destId, double amount) {
         Account originAcc = accountDao.getByID(originId);
         Account destAcc = accountDao.getByID(destId);
