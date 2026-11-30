@@ -40,7 +40,7 @@ public class NoteDAO implements DataAccessObject<Note> {
 
     String uri = dotenv.get("MONGOURL");
 
-    
+    @Override
     public Note getByID(int id) {
         try (MongoClient mongoClient = MongoClients.create(uri)) {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
@@ -122,12 +122,13 @@ public class NoteDAO implements DataAccessObject<Note> {
         return null;
     }
 
+    @Override
     public void insert(Note note) {
         try (MongoClient mongoClient = MongoClients.create(uri)) {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
             MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
 
-            Document doc = new Document("_id", note.id())
+            Document doc = new Document()
             .append("accountId", note.accountID())
             .append("employeeId", note.employeeID())
             .append("text", note.text())
@@ -140,6 +141,7 @@ public class NoteDAO implements DataAccessObject<Note> {
 
     }
 
+    @Override
     public void deleteByID(int id) {
         try (MongoClient mongoClient = MongoClients.create(uri)) {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
