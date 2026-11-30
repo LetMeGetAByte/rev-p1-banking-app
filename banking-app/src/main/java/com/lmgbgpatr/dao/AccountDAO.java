@@ -128,4 +128,18 @@ public class AccountDAO implements DataAccessObject<Account> {
             conn.commit();
         } catch (SQLException e) {}
     }
+
+    public void updateBalanceByID(int id, int amount) {
+        try (Connection conn = dataSource.getConnection()) {
+            conn.setAutoCommit(false);
+            PreparedStatement st = conn.prepareStatement(
+                "UPDATE accounts SET balance  = ?" +
+                "WHERE id = ? "
+            );
+            st.setInt(1, amount);
+            st.setInt(2, id);
+            st.executeUpdate();
+            conn.commit();
+        } catch (NullPointerException | SQLException e) {}
+    }
 }
