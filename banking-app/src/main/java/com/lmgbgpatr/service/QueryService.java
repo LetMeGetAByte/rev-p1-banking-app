@@ -15,6 +15,9 @@ import java.util.HashSet;
 
 import javax.sql.DataSource;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 import java.util.ArrayList;
 
 import com.lmgbgpatr.dao.AccountDAO;
@@ -24,52 +27,44 @@ import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.dao.NoteDAO;
 
 public class QueryService {
-    private static final TransactionDAO transactionDao = new TransactionDAO();
-    private static final AccountDAO accountDao = new AccountDAO();
+
     private static final UserDAO userDao = new UserDAO();
+    private static final AccountDAO accountDao = new AccountDAO();
+    private static final TransactionDAO transactionDao = new TransactionDAO();
     private static final LogDAO logDao = new LogDAO();
     private static final NoteDAO noteDao = new NoteDAO();
 
     private static final SessionContext state = SessionContext.instance();
-    private static HashSet<Integer> relevantAccounts = new HashSet<Integer>();
-    private static HashSet<Integer> relevantUsers = new HashSet<Integer>();
 
+    private static boolean filterAccount(Set<Integer> whitelist, Account account) {
+        return whitelist.contains(account.custID());
+    }
 
-
-    private boolean isEmployee() {
-        return state.level().equals(UserLevel.EMPLOYEE);
-    } 
-
-    public User getUser() {
-        int id = state.id();
-        return userDao.getByID(id);
+    private static boolean filterTx(Set<Integer> whitelist, Transaction tx) {
+        return whitelist.contains(tx.orgID()) || whitelist.contains(tx.destID());
     }
 
     public List<User> getUsers() {
-        List<User> users = new ArrayList<User>();
-        if (isEmployee()) {
+        List<User> users = new ArrayList<>();
+
+        if (state.isEmployee()) {
             users = userDao.getAll();
         } else {
             users.add(userDao.getByID(state.id()));
         }
-        relevantUsers.addAll(users.stream().map(user -> user.id()).toList());
-        return users;
-    } 
 
-    private static boolean filterAccounts(Account account) {
-        return relevantUsers.contains(account.custID());
+        return users;
     }
 
     public List<Account> getAccounts() {
-        return accountDao.getAll().stream().filter(QueryService::filterAccounts).toList();
+        Set<Integer> users = getUsers().stream().map(user -> user.id()).collect(Collectors.toSet());
+        List<Account> accounts = accountDao.getAll().stream().filter(acc -> filterAccount(users, acc)).toList();
 
+        return accounts;
     }
 
     public List<Transaction> getTransactions() {
-        List<Account> myAccs = new ArrayList<Account>();
-        
-        int id = state.id();
-        return transactionDao.getAll().stream().filter();
+        Set<Integer> accounts = getAccounts().stream().map(account -> account.custID()).collect(Collectors.toSet());
+        return transactionDao.getAll().stream().filter(tx -> filterTx(accounts, tx)).toList();
     }
-
 }

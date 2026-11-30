@@ -55,8 +55,12 @@ public class SessionContext {
         return userData.hashCode();
     }
 
-    public Boolean authorized() {
+    public Boolean isAuthorized() {
         return !level.equals(UserLevel.UNAUTHORIZED);
+    }
+
+    public boolean isEmployee() {
+        return level.equals(UserLevel.EMPLOYEE);
     }
 
     public UserLevel level() {
