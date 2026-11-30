@@ -64,10 +64,7 @@ public class LogDAOTest {
     MockedStatic<MongoClients> mongoClients;
     LogDAO logDao;
 
-    private static final Dotenv dotenv = Dotenv.configure()
-    .directory(System.getProperty("dotenv.dir", "."))
-    .ignoreIfMissing()
-    .load();
+    
 
     static final OffsetDateTime TS =
         OffsetDateTime.of(2024, 1, 1, 12, 0, 0, 0, ZoneOffset.UTC);
@@ -96,7 +93,7 @@ public class LogDAOTest {
 
     @AfterEach
     void tearDown() {
-        mongoClients.close(); // static mocks MUST be closed
+        mongoClients.close();
     }
 
     @Test

@@ -27,7 +27,10 @@ import io.github.cdimascio.dotenv.Dotenv;
 
 
 public class LogDAO implements DataAccessObject<Log> {
-    private static final Dotenv dotenv = Dotenv.load();
+    private static final Dotenv dotenv = Dotenv.configure()
+    .directory(System.getProperty("dotenv.dir", "."))
+    .ignoreIfMissing()
+    .load();
 
     String uri = dotenv.get("MONGOURL");
 
