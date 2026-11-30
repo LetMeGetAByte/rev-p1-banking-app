@@ -1,3 +1,3 @@
 package com.lmgbgpatr.model;
 
-public record Note(int accountid, int employeeid, String text, String[] tags) {}
+public record Note(int id, int accountID, int employeeID, String text, String[] tags) {}
