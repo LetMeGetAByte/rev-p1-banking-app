@@ -39,10 +39,6 @@ public class QueryService {
     private boolean isEmployee() {
         return state.level().equals(UserLevel.EMPLOYEE);
     } 
-    public Account getAccount() {
-        int id  = state.id();
-        return accountDao.getByID(id);
-    }
 
     public User getUser() {
         int id = state.id();
@@ -60,17 +56,18 @@ public class QueryService {
         return users;
     } 
 
-    public List<Account> getAccounts() {
-        List<Account> accounts = new ArrayList<Account>();
-
+    private static boolean filterAccounts(Account account) {
+        return relevantUsers.contains(account.custID());
     }
 
-    private static Boolean filterTransactionsByID(int id) {
-        
-        
+    public List<Account> getAccounts() {
+        return accountDao.getAll().stream().filter(QueryService::filterAccounts).toList();
+
     }
 
     public List<Transaction> getTransactions() {
+        List<Account> myAccs = new ArrayList<Account>();
+        
         int id = state.id();
         return transactionDao.getAll().stream().filter();
     }
