@@ -107,18 +107,16 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
 
     @Override
     public void insert(Transaction transaction) {
-        
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
-                "INSERT INTO transactions (id, orgid, amount) " +
+                "INSERT INTO transactions (orgid, destid, amount, iswithdrawl) " +
                 "VALUES (?, ?, ?, ?)"
             );
-            st.setInt(1, transaction.id());
-            st.setInt(2, transaction.orgID());
+            st.setInt(1, transaction.orgID());
+            st.setInt(2, transaction.destID());
             st.setDouble(3, transaction.amount());
             st.setBoolean(4, transaction.isWithdrawl());
-            st.setTimestamp(5, Timestamp.valueOf(transaction.timestamp().atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()));
             st.executeUpdate();
             conn.commit();
         } catch (NullPointerException | SQLException e) {}
