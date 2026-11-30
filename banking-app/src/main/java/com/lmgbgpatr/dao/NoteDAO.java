@@ -40,7 +40,8 @@ public class NoteDAO implements DataAccessObject<Note> {
 
     String uri = dotenv.get("MONGOURL");
 
-    public Note getById(int id) {
+    
+    public Note getByID(int id) {
         try (MongoClient mongoClient = MongoClients.create(uri)) {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
             MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
@@ -57,6 +58,98 @@ public class NoteDAO implements DataAccessObject<Note> {
         } catch (MongoException e) {}
 
         return null;
+    }
+
+    public Note getByAccountId(int accountId) {
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
+
+            Document noteDocument = collection.find(eq("accountId", accountId)).first();
+            
+            return new Note(
+                noteDocument.getInteger("_id"),
+                noteDocument.getInteger("accountId"),
+                noteDocument.getInteger("employeeId"),
+                noteDocument.getString("text"),
+                noteDocument.get("tags", String[].class)
+            );
+        } catch (MongoException e) {}
+
+        return null;
+    }
+
+    public Note getByEmployeeId(int employeeId) {
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
+
+            Document noteDocument = collection.find(eq("employeeId", employeeId)).first();
+            
+            return new Note(
+                noteDocument.getInteger("_id"),
+                noteDocument.getInteger("accountId"),
+                noteDocument.getInteger("employeeId"),
+                noteDocument.getString("text"),
+                noteDocument.get("tags", String[].class)
+            );
+        } catch (MongoException e) {}
+
+        return null;
+    }
+
+    @Override
+    public List<Note> getAll() {
+        List<Note> noteList = new ArrayList<>();
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
+
+            for (Document doc : collection.find()) {
+                Note myNote = new Note(
+                    doc.getInteger("_id"),
+                    doc.getInteger("accountId"),
+                    doc.getInteger("employeeId"),
+                    doc.getString("text"),
+                    doc.get("tags", String[].class)
+                );
+                noteList.add(myNote);
+            }
+            return noteList;
+            
+        } catch (MongoException e) {}
+
+        return null;
+    }
+
+    public void insert(Note note) {
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
+
+            Document doc = new Document("_id", note.id())
+            .append("accountId", note.accountID())
+            .append("employeeId", note.employeeID())
+            .append("text", note.text())
+            .append("tags", note.tags());
+
+            collection.insertOne(doc);
+        } catch (MongoException e) {
+            throw new RuntimeException("Failed to insert note " + note.id(), e);
+        }
+
+    }
+
+    public void deleteByID(int id) {
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
+
+            collection.deleteOne(eq("_id", id));
+            
+            
+        } catch (MongoException e) {}
+
     }
     
 }
