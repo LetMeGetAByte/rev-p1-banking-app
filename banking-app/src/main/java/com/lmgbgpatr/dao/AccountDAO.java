@@ -1,5 +1,6 @@
 package com.lmgbgpatr.dao;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -129,14 +130,14 @@ public class AccountDAO implements DataAccessObject<Account> {
         } catch (SQLException e) {}
     }
 
-    public void updateBalanceByID(int id, int amount) {
+    public void updateBalanceByID(int id, double amount) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
                 "UPDATE accounts SET balance  = ?" +
                 "WHERE id = ? "
             );
-            st.setInt(1, amount);
+            st.setBigDecimal(1, new BigDecimal(amount));
             st.setInt(2, id);
             st.executeUpdate();
             conn.commit();
