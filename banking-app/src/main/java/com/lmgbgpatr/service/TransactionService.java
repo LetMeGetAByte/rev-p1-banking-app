@@ -17,10 +17,16 @@ public class TransactionService {
     private static final TransactionDAO transactionDao = new TransactionDAO();
     private static final AccountDAO accountDao = new AccountDAO();
     
-    public void transfer(int originId, int destId, double amount) {
+    public void transfer(int originId, int destId, double amount) throws IllegalArgumentException {
+
         Account originAcc = accountDao.getByID(originId);
         Account destAcc = accountDao.getByID(destId);
         BigDecimal decAmount = new BigDecimal(amount);
+
+        if (decAmount.compareTo(originAcc.balance()) < 0) {
+            throw new IllegalArgumentException("Cannot transfer more funds than an account has");
+        }
+
         accountDao.updateBalanceByID(originId, (originAcc.balance().subtract(decAmount)).doubleValue());
         accountDao.updateBalanceByID(destId, (originAcc.balance().add(decAmount)).doubleValue());
 
