@@ -33,6 +33,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.lmgbgpatr.dao.TransactionDAO;
+import com.lmgbgpatr.dto.TransactionType;
 import com.lmgbgpatr.model.Transaction;
 
 @ExtendWith(MockitoExtension.class)
@@ -61,7 +62,7 @@ public class TransactionDAOTest {
             10,
             20,
             100.50,
-            false,
+            TransactionType.TRANSFER,
             OffsetDateTime.of(2026, 1, 15, 10, 30, 0, 0, systemZoneOffset)
         );
 
@@ -71,7 +72,7 @@ public class TransactionDAOTest {
             11,
             21,
             250.75,
-            true,
+            TransactionType.WITHDRAWL,
             OffsetDateTime.of(2026, 2, 20, 14, 45, 0, 0, systemZoneOffset)
         );
 
@@ -96,7 +97,7 @@ public class TransactionDAOTest {
             when(mockRS.getInt("orgid")).thenReturn(expected.orgID());
             when(mockRS.getInt("destId")).thenReturn(expected.destID());
             when(mockRS.getDouble("amount")).thenReturn(expected.amount());
-            when(mockRS.getBoolean("isWithdrawl")).thenReturn(expected.isWithdrawl());
+            when(mockRS.getString("type")).thenReturn(expected.type().toString());
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
 
@@ -126,7 +127,7 @@ public class TransactionDAOTest {
             when(mockRS.getInt("orgid")).thenReturn(expected.orgID());
             when(mockRS.getInt("destId")).thenReturn(expected.destID());
             when(mockRS.getDouble("amount")).thenReturn(expected.amount());
-            when(mockRS.getBoolean("isWithdrawl")).thenReturn(expected.isWithdrawl());
+            when(mockRS.getString("type")).thenReturn(expected.type().toString());
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
 
@@ -165,8 +166,8 @@ public class TransactionDAOTest {
             when(mockRS.getInt("orgid")).thenReturn(mockTx0.orgID(), mockTx1.orgID());
             when(mockRS.getInt("destId")).thenReturn(mockTx0.destID(), mockTx1.destID());
             when(mockRS.getDouble("amount")).thenReturn(mockTx0.amount(), mockTx1.amount());
-            when(mockRS.getBoolean("isWithdrawl"))
-                .thenReturn(mockTx0.isWithdrawl(), mockTx1.isWithdrawl());
+            when(mockRS.getString("type"))
+                .thenReturn(mockTx0.type().toString(), mockTx1.type().toString());
             when(mockRS.getTimestamp("timestamp")).thenReturn(
                 Timestamp.valueOf(mockTx0.timestamp().toLocalDateTime()),
                 Timestamp.valueOf(mockTx1.timestamp().toLocalDateTime())
@@ -210,7 +211,7 @@ public class TransactionDAOTest {
             verify(mockPstmt).setInt(1, mockTx0.orgID());
             verify(mockPstmt).setInt(2, mockTx0.destID());
             verify(mockPstmt).setDouble(3, mockTx0.amount());
-            verify(mockPstmt).setBoolean(4, mockTx0.isWithdrawl());
+            verify(mockPstmt).setString(4, mockTx0.type().toString());
             verify(mockPstmt, times(1)).executeUpdate();
             verify(mockConn, times(1)).setAutoCommit(false);
             verify(mockConn, times(1)).commit();

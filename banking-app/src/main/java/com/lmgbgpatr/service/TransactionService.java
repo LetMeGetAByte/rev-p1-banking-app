@@ -26,7 +26,6 @@ public class TransactionService {
 
         Transaction myTransaction = new Transaction(0, originId, destId, amount, TransactionType.TRANSFER, OffsetDateTime.now());
         transactionDao.insert(myTransaction);
-
     }
     
     public void deposit(int accountId, double amount) {
