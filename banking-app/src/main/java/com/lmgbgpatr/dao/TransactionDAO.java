@@ -16,6 +16,7 @@ import javax.sql.DataSource;
 
 import com.lmgbgpatr.dao.config.DatabaseConfig;
 import com.lmgbgpatr.dto.AccountType;
+import com.lmgbgpatr.dto.TransactionType;
 import com.lmgbgpatr.dto.UserLevel;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.User;
@@ -48,7 +49,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
                     rs.getInt("orgid"),
                     rs.getInt("destId"),
                     rs.getDouble("amount"),
-                    rs.getBoolean("isWithdrawl"),
+                    TransactionType.valueOf(rs.getString("type")),
                     rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
                 );
             }
@@ -72,7 +73,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
                     rs.getInt("orgid"),
                     rs.getInt("destId"),
                     rs.getDouble("amount"),
-                    rs.getBoolean("isWithdrawl"),
+                    TransactionType.valueOf(rs.getString("type")),
                     rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
                 );
             }
@@ -95,7 +96,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
                     rs.getInt("orgid"),
                     rs.getInt("destId"),
                     rs.getDouble("amount"),
-                    rs.getBoolean("isWithdrawl"),
+                    TransactionType.valueOf(rs.getString("type")),
                     rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
                 )
                 );
@@ -110,13 +111,13 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
-                "INSERT INTO transactions (orgid, destid, amount, iswithdrawl) " +
+                "INSERT INTO transactions (orgid, destid, amount, type) " +
                 "VALUES (?, ?, ?, ?)"
             );
             st.setInt(1, transaction.orgID());
             st.setInt(2, transaction.destID());
             st.setDouble(3, transaction.amount());
-            st.setBoolean(4, transaction.isWithdrawl());
+            st.setString(4, transaction.type().toString());
             st.executeUpdate();
             conn.commit();
         } catch (NullPointerException | SQLException e) {}
