@@ -4,13 +4,12 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.lmgbgpatr.dao.UserDAO;
+import com.lmgbgpatr.dto.AuthResult;
 import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.dto.UserLevel;
 import com.lmgbgpatr.model.User;
 
 public class AuthService {
-
-    public record AuthResult(String subject, String desc) {}
     
     private static final PasswordEncoder encoder =
         PasswordEncoderFactories.createDelegatingPasswordEncoder();
