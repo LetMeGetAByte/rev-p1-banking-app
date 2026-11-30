@@ -1,49 +1,58 @@
 package com.lmgbgpatr.service;
 
-import com.lmgbgpatr.dto.Credentials;
+import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.dto.UserLevel;
 
 public class UserState {
 
     private static final UserState INSTANCE = new UserState();
 
-    private Credentials credentials;
+    private UserData userData;
+    private int id = -1;
     private UserLevel level = UserLevel.UNAUTHORIZED;
 
     public static UserState instance() {
         return INSTANCE;
     }
 
-    public void setCredentials(Credentials credentials) {
-        this.credentials = credentials;
+    public void setUserData(UserData userData) {
+        this.userData = userData;
+    }
+
+    public void setID(int id) {
+        this.id = id;
     }
 
     public void setLevel(UserLevel level) {
         this.level = level;
     }
 
-    public Credentials credentials() {
-        return credentials;
+    public UserData userData() {
+        return userData;
+    }
+
+    public int id() {
+        return id;
     }
 
     public String username() {
-        return credentials.username();
+        return userData.username();
     }
 
     public String password() {
-        return credentials.password();
+        return userData.password();
     }
 
     public String fname() {
-        return credentials.fname();
+        return userData.fname();
     }
 
     public String lname() {
-        return credentials.lname();
+        return userData.lname();
     }
 
     public Integer hash() {
-        return credentials.hash();
+        return userData.hashCode();
     }
 
     public Boolean authorized() {
