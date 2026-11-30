@@ -1,53 +1,72 @@
 package com.lmgbgpatr.dao;
 
-import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.sql.Timestamp;
 
-import javax.sql.DataSource;
-
-import com.lmgbgpatr.dao.config.DatabaseConfig;
 import com.lmgbgpatr.model.Log;
+import com.lmgbgpatr.model.Note;
+
+import static com.mongodb.client.model.Filters.eq;
+
+import org.bson.Document;
+
+import com.mongodb.MongoException;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+
+import io.github.cdimascio.dotenv.Dotenv;
 
 
 public class LogDAO implements DataAccessObject<Log> {
-    private final DataSource dataSource;
+    private static final Dotenv dotenv = Dotenv.load();
 
-    public LogDAO() {
-        this.dataSource = DatabaseConfig.getDataSource();
-    }
+    String uri = dotenv.get("MONGOURL");
 
-    public LogDAO(DataSource dataSource) {
-        this.dataSource = dataSource;
-    }
-    
     @Override
     public Log getByID(int id) {
-        ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
-        try (Connection conn = dataSource.getConnection()) {
-            PreparedStatement st = conn.prepareStatement(
-                "SELECT * FROM logs WHERE logs.id = ?"
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("ActivityLogsBanking");
+
+            Document logDocument = collection.find(eq("_id", id)).first();
+            
+            return new Log(
+                logDocument.getInteger("_id"),
+                logDocument.getInteger("employeeId"),
+                logDocument.getString("actionType"),
+                logDocument.getInteger("affectedId"),
+                logDocument.getDate("timestamp").toInstant().atOffset( ZoneOffset.UTC ),
+                logDocument.getString("details")
             );
-            st.setInt(1, id);
-            ResultSet rs = st.executeQuery();
-            if (rs.next()) {
-                return new Log(
-                    rs.getInt("id"),
-                    rs.getString("sub"),
-                    rs.getString("desc"),
-                    (String[]) rs.getObject("tags"),
-                    rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
-                );
-            }
-        } catch (SQLException e) {}
+        } catch (MongoException e) {}
+
+        return null;
+    }
+
+    public Log getByEmployeeId(int employeeId) {
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("ActivityLogsBanking");
+
+            Document logDocument = collection.find(eq("employeeId", employeeId)).first();
+            
+            return new Log(
+                logDocument.getInteger("_id"),
+                logDocument.getInteger("employeeId"),
+                logDocument.getString("actionType"),
+                logDocument.getInteger("affectedId"),
+                logDocument.getDate("timestamp").toInstant().atOffset( ZoneOffset.UTC ),
+                logDocument.getString("details")
+            );
+        } catch (MongoException e) {}
 
         return null;
     }
@@ -55,56 +74,59 @@ public class LogDAO implements DataAccessObject<Log> {
     @Override
     public List<Log> getAll() {
         List<Log> logList = new ArrayList<>();
-        ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
-        try (Connection conn = dataSource.getConnection()) {
-            Statement st = conn.createStatement();
-            ResultSet rs = st.executeQuery("SELECT * FROM logs");
-            while (rs.next()) {
-                logList.add(
-                    new Log(
-                    rs.getInt("id"),
-                    rs.getString("sub"),
-                    rs.getString("desc"),
-                    (String[]) rs.getObject("tags"),
-                    rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
-                )
-                );
-            }
-        } catch (SQLException e) {}
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("ActivityLogsBanking");
 
-        return logList;
+            for (Document doc : collection.find()) {
+                Log myLog = new Log(
+                    doc.getInteger("_id"),
+                    doc.getInteger("employeeId"),
+                    doc.getString("actionType"),
+                    doc.getInteger("affectedId"),
+                    doc.getDate("timestamp").toInstant().atOffset( ZoneOffset.UTC ),
+                    doc.getString("details")
+            );
+                logList.add(myLog);
+            }
+            return logList;
+            
+        } catch (MongoException e) {}
+
+        return null;
     }
 
     @Override
     public void insert(Log log) {
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("ActivityLogsBanking");
 
-        try (Connection conn = dataSource.getConnection()) {
-            conn.setAutoCommit(false);
-            PreparedStatement st = conn.prepareStatement(
-                "INSERT INTO logs (id, sub, desc) " +
-                "VALUES (?, ?, ?, ?)"
-            );
-            st.setInt(1, log.id());
-            st.setString(2, log.sub());
-            st.setString(3, log.desc());
-            st.setObject(4, log.tags());
-            st.setTimestamp(5, Timestamp.valueOf(log.timestamp().atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()));
-            st.executeUpdate();
-            conn.commit();
-        } catch (NullPointerException | SQLException e) {}
+            Document doc = new Document()
+            .append("employeeId", log.employeeId())
+            .append("actionType", log.actionType())
+            .append("affectedId", log.affectedId())
+            .append("timestamp", log.timestamp())
+            .append("details", log.details());
+
+            collection.insertOne(doc);
+        } catch (MongoException e) {
+            throw new RuntimeException("Failed to insert note " + log.id(), e);
+        }
+
     }
 
     @Override
     public void deleteByID(int id) {
-        try (Connection conn = dataSource.getConnection()) {
-            conn.setAutoCommit(false);
-            PreparedStatement st = conn.prepareStatement(
-                "DELETE FROM logs WHERE id = ?"
-            );
-            st.setInt(1, id);
-            st.executeUpdate();
-            conn.commit();
-        } catch (SQLException e) {}
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("ActivityLogsBanking");
+
+            collection.deleteOne(eq("_id", id));
+            
+            
+        } catch (MongoException e) {}
+
     }
 
 }
