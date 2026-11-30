@@ -3,6 +3,7 @@ package com.lmgbgpatr.service;
 import com.lmgbgpatr.dao.TransactionDAO;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 
 import javax.sql.DataSource;
 
@@ -24,7 +25,7 @@ public class TransactionService {
         accountDao.updateBalanceByID(originId, (originAcc.balance().subtract(new BigDecimal(amount))).doubleValue());
         accountDao.updateBalanceByID(destId, (originAcc.balance().add(new BigDecimal(amount))).doubleValue());
 
-        Transaction myTransaction = new Transaction(0, originId, destId, amount, "TRANSFER", );
+        Transaction myTransaction = new Transaction(0, originId, destId, amount, "TRANSFER", OffsetDateTime.now());
 
         transactionDao.insert(null);
     }
