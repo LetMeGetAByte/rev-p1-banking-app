@@ -3,15 +3,15 @@ package com.lmgbgpatr.service;
 import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.dto.UserLevel;
 
-public class UserState {
+public class SessionContext {
 
-    private static final UserState INSTANCE = new UserState();
+    private static final SessionContext INSTANCE = new SessionContext();
 
     private UserData userData;
     private int id = -1;
     private UserLevel level = UserLevel.UNAUTHORIZED;
 
-    public static UserState instance() {
+    public static SessionContext instance() {
         return INSTANCE;
     }
 
@@ -61,5 +61,10 @@ public class UserState {
 
     public UserLevel level() {
         return level;
+    }
+
+    @Override 
+    public SessionContext clone() throws UnsupportedOperationException {
+        throw new UnsupportedOperationException();
     }
 }
