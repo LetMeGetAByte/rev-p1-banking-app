@@ -36,4 +36,8 @@ public class TransactionService {
         transfer(accountId, 0, amount);
     }
 
+    @Override
+    public TransactionService clone() throws UnsupportedOperationException {
+        throw new UnsupportedOperationException();
+    }
 }

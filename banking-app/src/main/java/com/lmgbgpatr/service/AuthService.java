@@ -114,7 +114,7 @@ public class AuthService {
     }
 
     @Override
-    public AuthService clone() {
-        return null;
+    public AuthService clone() throws UnsupportedOperationException {
+        throw new UnsupportedOperationException();
     }
 }
