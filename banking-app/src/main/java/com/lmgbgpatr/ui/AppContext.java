@@ -14,8 +14,9 @@ public interface AppContext {
     AuthService authService();
     TransactionService txService();
     QueryService queryService();
-    void postNofity(NotifyState state);
+    void postNotify(NotifyState state);
     void registerID(ViewState state, String id);
+    void focus(String id);
     ViewState peekView();
     void pushView(ViewState state);
     void popView();

@@ -65,6 +65,10 @@ public class ViewStack {
         runner.schedule(() -> focusManager.setFocus(targetId), Duration.ZERO);
     }
 
+    public void focus(String id) {
+        runner.schedule(() -> focusManager.setFocus(id), Duration.ZERO);
+    }
+
     public void registerID(ViewState state, String id) {
         registeredID.put(state, id);
     }

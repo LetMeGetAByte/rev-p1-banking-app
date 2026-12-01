@@ -73,7 +73,7 @@ public final class LoginView extends Renderable {
             );
         }
 
-        ctx.postNofity(new NotifyState(result.subject(), result.desc(), false));
+        ctx.postNotify(new NotifyState(result.subject(), result.desc(), false));
     }
 
     public static Element render() {

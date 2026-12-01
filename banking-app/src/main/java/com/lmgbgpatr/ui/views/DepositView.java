@@ -7,7 +7,10 @@ import static dev.tamboui.toolkit.Toolkit.dialog;
 import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.textInput;
 
+import java.math.BigDecimal;
+
 import com.lmgbgpatr.ui.Renderable;
+import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
 
 import dev.tamboui.text.CharWidth;
@@ -21,6 +24,14 @@ public class DepositView extends Renderable {
 
     private static final String bottomText = "[enter] deposit / [esc] cancel";
     private static final Integer bottomTextWidth = (int) (CharWidth.of(bottomText) * 1.25);
+
+    private static void deposit() {
+        try {
+            BigDecimal amount = new BigDecimal(amountState.text());
+        } catch (NumberFormatException e) {
+            ctx.postNotify(new NotifyState("Amount", "Must be a valid number.", true));
+        }
+    }
 
     public static Element render() {
         ctx.registerID(ViewState.Deposit, amountInputID);

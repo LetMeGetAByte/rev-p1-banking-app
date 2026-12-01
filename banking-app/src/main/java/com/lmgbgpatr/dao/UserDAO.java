@@ -1,5 +1,6 @@
 package com.lmgbgpatr.dao;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,6 +12,7 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import com.lmgbgpatr.dao.config.DatabaseConfig;
+import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.dto.UserLevel;
 import com.lmgbgpatr.model.User;
 
@@ -123,6 +125,25 @@ public class UserDAO implements DataAccessObject<User> {
                 "DELETE FROM users WHERE id = ?"
             );
             st.setInt(1, id);
+            st.executeUpdate();
+            conn.commit();
+        } catch (SQLException e) {}
+    }
+
+    public void updateDataByID(int id, UserData data) {
+        try (Connection conn = dataSource.getConnection()) {
+            conn.setAutoCommit(false);
+            PreparedStatement st = conn.prepareStatement(
+                "UPDATE users SET " +
+                "username = ?, " +
+                "fname = ?, " +
+                "lname = ? " +
+                "WHERE id = ?"
+            );
+            st.setString(1, data.username());
+            st.setString(2, data.fname());
+            st.setString(3, data.lname());
+            st.setInt(4, id);
             st.executeUpdate();
             conn.commit();
         } catch (SQLException e) {}

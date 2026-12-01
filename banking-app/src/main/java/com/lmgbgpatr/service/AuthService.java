@@ -55,6 +55,43 @@ public class AuthService {
         return state.isAuthorized();
     }
 
+    public UserData getUserData() {
+        return state.userData();
+    }
+
+    public AuthResult setUserData(UserData data) {
+        String verUN = verifyText(data.username());
+        String verFN = verifyText(data.fname());
+        String verLN = verifyText(data.lname());
+
+        if (verUN != null) {
+            return new AuthResult("Username", verUN);
+        }
+
+        if (verFN != null) {
+            return new AuthResult("First name", verFN);
+        }
+
+        if (verLN != null) {
+            return new AuthResult("Last name", verLN);
+        }
+
+        dao.updateDataByID(state.id(), data);
+
+        User user = dao.getByID(state.id());
+
+        state.setUserData(
+            new UserData(
+                user.username(),
+                state.password(),
+                user.fname(),
+                user.lname()
+            )
+        );
+
+        return new AuthResult("Profile", "Information saved.");
+    }
+
     public AuthResult register(String username, String password, String fname, String lname) {
         String verUN = verifyText(username);
         String verFN = verifyText(fname);

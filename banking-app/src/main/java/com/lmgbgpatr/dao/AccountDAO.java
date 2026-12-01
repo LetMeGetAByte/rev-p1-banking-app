@@ -141,6 +141,6 @@ public class AccountDAO implements DataAccessObject<Account> {
             st.setInt(2, id);
             st.executeUpdate();
             conn.commit();
-        } catch (NullPointerException | SQLException e) {}
+        } catch (SQLException e) {}
     }
 }

@@ -60,12 +60,16 @@ public class App extends ToolkitApp implements AppContext {
         return queryService;
     }
 
-    public void postNofity(NotifyState state) {
+    public void postNotify(NotifyState state) {
         this.state.put("notify", NotifyState.class, state);
     }
 
     public void registerID(ViewState state, String id) {
         viewStack.registerID(state, id);
+    }
+
+    public void focus(String id) {
+        viewStack.focus(id);
     }
 
     public ViewState peekView() {

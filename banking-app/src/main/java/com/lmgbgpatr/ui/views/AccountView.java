@@ -9,6 +9,7 @@ import static dev.tamboui.toolkit.Toolkit.text;
 
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
+import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
 
 import dev.tamboui.style.Color;
@@ -22,6 +23,7 @@ import dev.tamboui.widgets.tabs.TabsState;
 
 public class AccountView extends Renderable {
 
+    private static Account prevAccount;
     private static Account account;
 
     private static final ListElement<?> options =
@@ -34,7 +36,23 @@ public class AccountView extends Renderable {
             .highlightColor(Color.CYAN)
             .autoScroll();
 
+    private static String getStanding() {
+        if (account.isFrozen() && (prevAccount == null || !prevAccount.equals(account))) {
+            ctx.postNotify(
+                new NotifyState(
+                    "Warning",
+                    "Account is frozen pending an investigation. Please contact bank for more information.",
+                    false
+                )
+            );
+        }
+        if (account.isFrozen()) return "Bad";
+
+        return "Good";
+    }
+
     public static Element render() {
+        prevAccount = account;
         account = ctx.state().get("selectedAccount", Account.class);
 
         return dialog(
@@ -43,7 +61,7 @@ public class AccountView extends Renderable {
                 .rows(
                     Row.from("No:   ", String.valueOf(account.id())),
                     Row.from("Balance:  ", String.valueOf(account.balance())),
-                    Row.from("Standing:   ", "IMPL ME!")
+                    Row.from("Standing:   ", getStanding())
                 ),
 
             options
