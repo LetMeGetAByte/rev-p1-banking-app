@@ -17,6 +17,7 @@ import com.lmgbgpatr.ui.states.ViewState;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.input.TextInputState;
 
 public class TransferView extends Renderable {
@@ -49,6 +50,22 @@ public class TransferView extends Renderable {
         amountState.clear();
     }
 
+    public static EventResult handleKey(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Transfer)) return EventResult.UNHANDLED;
+
+        if (event.isConfirm()) {
+            transfer();
+        } else if (event.isCancel()) {
+            destIDState.clear();
+            amountState.clear();
+            ctx.popView();
+        } else {
+            return EventResult.UNHANDLED;
+        }
+
+        return EventResult.HANDLED;
+    }
+
     public static Element render() {
         ctx.registerID(ViewState.Transfer, DESTID_INPUT_ID);
 
@@ -58,26 +75,14 @@ public class TransferView extends Renderable {
             column(
                 textInput(destIDState)
                     .placeholder("Recp Account No.")
-                    .id(DESTID_INPUT_ID),
+                    .id(DESTID_INPUT_ID)
+                    .onKeyEvent(TransferView::handleKey),
                 textInput(amountState)
                     .placeholder("Amount")
-                    .id(AMOUNT_INPUT_ID),
+                    .id(AMOUNT_INPUT_ID)
+                    .onKeyEvent(TransferView::handleKey),
                 text(BOTTOM_TEXT).centered()
-            ).onKeyEvent(event -> {
-                if (!ctx.peekView().equals(ViewState.Transfer)) return EventResult.UNHANDLED;
-
-                if (event.isConfirm()) {
-                    transfer();
-                } else if (event.isCancel()) {
-                    destIDState.clear();
-                    amountState.clear();
-                    ctx.popView();
-                } else {
-                    return EventResult.UNHANDLED;
-                }
-
-                return EventResult.HANDLED;
-            })
+            )
         )
         .width(BOTTOM_TEXT_WIDTH);
     }

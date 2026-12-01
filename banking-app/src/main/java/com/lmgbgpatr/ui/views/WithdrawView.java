@@ -17,6 +17,7 @@ import com.lmgbgpatr.ui.states.ViewState;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.input.TextInputState;
 
 public class WithdrawView extends Renderable {
@@ -45,6 +46,21 @@ public class WithdrawView extends Renderable {
         amountState.clear();
     }
 
+    public static EventResult handleKey(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Withdraw)) return EventResult.UNHANDLED;
+
+        if (event.isConfirm()) {
+            withdraw();
+        } else if (event.isCancel()) {
+            amountState.clear();
+            ctx.popView();
+        } else {
+            return EventResult.UNHANDLED;
+        }
+
+        return EventResult.HANDLED;
+    }
+
     public static Element render() {
         ctx.registerID(ViewState.Withdraw, AMOUNT_INPUT_ID);
 
@@ -55,20 +71,7 @@ public class WithdrawView extends Renderable {
                 textInput(amountState)
                     .placeholder("Amount")
                     .id(AMOUNT_INPUT_ID)
-                    .onKeyEvent(event -> {
-                        if (!ctx.peekView().equals(ViewState.Withdraw)) return EventResult.UNHANDLED;
-
-                        if (event.isConfirm()) {
-                            withdraw();
-                        } else if (event.isCancel()) {
-                            amountState.clear();
-                            ctx.popView();
-                        } else {
-                            return EventResult.UNHANDLED;
-                        }
-
-                        return EventResult.HANDLED;
-                    }),
+                    .onKeyEvent(WithdrawView::handleKey),
 
                 text(BOTTOM_TEXT).centered()
             )
