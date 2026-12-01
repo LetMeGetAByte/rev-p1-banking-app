@@ -37,12 +37,12 @@ public class WithdrawView extends Renderable {
             ServiceResult result = ctx.txService().withdraw(account.id(), amount);
             if (result.status()) {
                 ctx.cache().markTransactionsStale();
+                amountState.clear();
             }
             ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Amount", "Must be a valid number.", true));
         }
-        amountState.clear();
     }
 
     public static EventResult handleKey(KeyEvent event) {
