@@ -36,11 +36,9 @@ public class WithdrawView extends Renderable {
             BigDecimal amount = new BigDecimal(amountState.text());
             ServiceResult result = ctx.txService().withdraw(account.id(), amount);
             if (result.status()) {
-                ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was successful.", !result.status()));
                 ctx.cache().markTransactionsStale();
-            } else {
-                ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was unsuccessful. Please try again later.", !result.status()));
             }
+            ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Amount", "Must be a valid number.", true));
         }

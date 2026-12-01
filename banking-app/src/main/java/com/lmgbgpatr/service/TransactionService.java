@@ -26,6 +26,10 @@ public class TransactionService {
     }
     
     public ServiceResult transfer(int originId, int destId, BigDecimal amount, TransactionType type) {
+        if (amount.compareTo(new BigDecimal(0.009)) <= 0) {
+            return new ServiceResult("Transaction", "Cannot transfer less than $0.01.", false);
+        }
+
         Account originAcc = accountDao.getByID(originId);
         Account destAcc = accountDao.getByID(destId);
 

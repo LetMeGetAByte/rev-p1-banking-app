@@ -38,12 +38,10 @@ public class DepositView extends Renderable {
             BigDecimal amount = new BigDecimal(amountState.text());
             ServiceResult result = ctx.txService().deposit(account.id(), amount);
             if (result.status()) {
-                ctx.postNotify(new NotifyState("Deposit", "Deposit was successful.", !result.status()));
                 ctx.cache().markTransactionsStale();
                 amountState.clear();
-            } else {
-                ctx.postNotify(new NotifyState("Deposit", "Deposit was unsuccessful. Please try again later.", !result.status()));
             }
+            ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Amount", "Must be a valid number.", true));
         }
