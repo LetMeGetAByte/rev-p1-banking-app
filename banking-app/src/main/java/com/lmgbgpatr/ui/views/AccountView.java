@@ -4,6 +4,7 @@ import static dev.tamboui.toolkit.Toolkit.dialog;
 import static dev.tamboui.toolkit.Toolkit.list;
 import static dev.tamboui.toolkit.Toolkit.table;
 
+import com.lmgbgpatr.dto.AccountStanding;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
@@ -58,7 +59,7 @@ public class AccountView extends Renderable {
     }
 
     private static String getStanding() {
-        if (account.isFrozen() && (prevAccount == null || !prevAccount.equals(account))) {
+        if (account.standing().equals(AccountStanding.FROZEN) && (prevAccount == null || !prevAccount.equals(account))) {
             ctx.postNotify(
                 new NotifyState(
                     "Warning",
@@ -67,9 +68,8 @@ public class AccountView extends Renderable {
                 )
             );
         }
-        if (account.isFrozen()) return "Bad";
 
-        return "Good";
+        return account.standing().toString();
     }
 
     public static EventResult handleKey(KeyEvent event) {

@@ -23,8 +23,9 @@ public class AccountService {
                 new Account(
                     -1,
                     state.id(),
+                    -1,
                     type,
-                    false,
+                    null,
                     null
                 )
             );
@@ -43,12 +44,12 @@ public class AccountService {
     public ServiceResult closeAccount(int id) {
         Account account = dao.getByID(id);
 
-        // ideally gNCAI should have error handling for -1
         account = new Account(
-            dao.getNextClosedAccountID(),
-            -1,
+            account.id(),
+            0,
+            account.accNo(),
             account.type(),
-            account.isFrozen(),
+            account.standing(),
             account.balance()
         );
 

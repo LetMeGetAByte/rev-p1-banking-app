@@ -22,6 +22,7 @@ import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.TextInputElement;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.event.KeyCode;
+import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.input.TextInputState;
 import dev.tamboui.widgets.tabs.TabsState;
 
@@ -33,11 +34,11 @@ public final class LoginView extends Renderable {
     private static TextInputState lnameState = new TextInputState();
     private static TabsState tabsState = new TabsState();
 
-    private static final String bottomText = "[enter] submit / [esc] exit";
-    private static final Integer bottomTextWidth = (int) (CharWidth.of(bottomText) * 1.25);
-
-    private static final String[] tabTitles = {"Login", "Register"};
-    private static final Integer tabTitlesWidth = (int) ((tabTitles[0].length() + tabTitles[1].length()) * 2);
+    private static final String BOTTOM_TEXT = "[enter] submit / [esc] exit";
+    private static final String[] TAB_TITLES = {"Login", "Register"};
+    
+    private static final Integer BOTTOM_TEXT_WIDTH = (int) (CharWidth.of(BOTTOM_TEXT) * 1.25);
+    private static final Integer TAB_TITLES_WIDTH = (int) (CharWidth.of(TAB_TITLES[0] + TAB_TITLES[1]) * 1.25);
 
     private static TextInputElement generateField(String label) {
         if (label == null || label.strip().isEmpty()) {
@@ -76,6 +77,24 @@ public final class LoginView extends Renderable {
         ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
     }
 
+    public static EventResult handleKey(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Login)) return EventResult.UNHANDLED;
+        
+        if (event.code() == KeyCode.F1) {
+            tabsState.select(0);
+        } else if (event.code() == KeyCode.F2) {
+            tabsState.select(1);
+        } else if (event.isConfirm()) {
+            callService();
+        } else if (event.isCancel()) {
+            ctx.quit();
+        } else {
+            return EventResult.UNHANDLED;
+        }
+
+        return EventResult.HANDLED;
+    }
+
     public static Element render() {
 
         if (tabsState.selected() == null) {
@@ -85,7 +104,7 @@ public final class LoginView extends Renderable {
         return dialog(
                 row(
                     spacer(),
-                    tabs(tabTitles)
+                    tabs(TAB_TITLES)
                         .state(tabsState)
                         .highlightStyle(Style.EMPTY.bold().fg(Color.CYAN).underlined())
                         .divider(" | "),
@@ -97,37 +116,21 @@ public final class LoginView extends Renderable {
                         generateField("password"),
                         generateField("first name"),
                         generateField("last name"),
-                        text(bottomText)
+                        text(BOTTOM_TEXT)
                             .centered()
                             .dim()
                         );
                     default -> column(
                         generateField("username"),
                         generateField("password"),
-                        text(bottomText)
+                        text(BOTTOM_TEXT)
                             .centered()
                             .dim()
                         );
                 }
             )
-            .width(Math.max(bottomTextWidth, tabTitlesWidth))
+            .width(Math.max(BOTTOM_TEXT_WIDTH, TAB_TITLES_WIDTH))
             .rounded()
-            .onKeyEvent(event -> {
-                if (!ctx.peekView().equals(ViewState.Login)) return EventResult.UNHANDLED;
-                
-                if (event.code() == KeyCode.F1) {
-                    tabsState.select(0);
-                } else if (event.code() == KeyCode.F2) {
-                    tabsState.select(1);
-                } else if (event.isConfirm()) {
-                    callService();
-                } else if (event.isCancel()) {
-                    ctx.quit();
-                } else {
-                    return EventResult.UNHANDLED;
-                }
-
-                return EventResult.HANDLED;
-            });
+            .onKeyEvent(LoginView::handleKey);
     }
 }

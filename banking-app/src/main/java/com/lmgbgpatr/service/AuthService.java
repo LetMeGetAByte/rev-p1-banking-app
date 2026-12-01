@@ -76,20 +76,23 @@ public class AuthService {
             return new ServiceResult("Last name", verLN, false);
         }
 
-        dao.updateDataByID(state.id(), data);
+        boolean status = dao.updateDataByID(state.id(), data);
 
-        User user = dao.getByID(state.id());
-
-        state.setUserData(
-            new UserData(
-                user.username(),
-                state.password(),
-                user.fname(),
-                user.lname()
-            )
-        );
-
-        return new ServiceResult("Profile", "Information saved.", true);
+        if (status) {
+            state.setUserData(
+                new UserData(
+                    data.username(),
+                    state.password(),
+                    data.fname(),
+                    data.lname()
+                )
+            );
+            return new ServiceResult("Profile", "Information saved.", status);
+        }
+        return new ServiceResult(
+            "Profile",
+            "An unknown error occured while trying to save your information. Please try again later.",
+            status);
     }
 
     public ServiceResult register(String username, String password, String fname, String lname) {

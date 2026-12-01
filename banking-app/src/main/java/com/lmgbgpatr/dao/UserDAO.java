@@ -11,12 +11,17 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.lmgbgpatr.dao.config.DatabaseConfig;
 import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.dto.UserLevel;
 import com.lmgbgpatr.model.User;
 
 public class UserDAO implements DataAccessObject<User> {
+
+    private static final Logger logger = LoggerFactory.getLogger(UserDAO.class);
 
     private final DataSource dataSource;
 
@@ -29,7 +34,27 @@ public class UserDAO implements DataAccessObject<User> {
     }
 
     @Override
+    public User pack(Object o) {
+        logger.info("Packing object: {}", o);
+        try {
+            ResultSet rs = (ResultSet) o;
+            return new User(
+                rs.getInt("id"),
+                rs.getString("username"),
+                rs.getString("password"),
+                rs.getString("fname"),
+                rs.getString("lname"),
+                UserLevel.valueOf(rs.getString("level"))
+            );
+        } catch (SQLException e) {
+            logger.warn("Failed to pack: {}", o, e);
+        }
+        return null;
+    }
+
+    @Override
     public User getByID(int id) {
+        logger.info("Getting user by ID: {}", id);
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement st = conn.prepareStatement(
                 "SELECT * FROM users WHERE users.id = ?"
@@ -37,24 +62,17 @@ public class UserDAO implements DataAccessObject<User> {
             st.setInt(1, id);
             ResultSet rs = st.executeQuery();
             if (rs.next()) {
-                return new User(
-                    rs.getInt("id"),
-                    rs.getString("username"),
-                    rs.getString("password"),
-                    rs.getString("fname"),
-                    rs.getString("lname"),
-                    UserLevel.valueOf(rs.getInt("level"))
-                );
+                return pack(rs);
             }
         } catch (SQLException e) {
-            // safe catch and no-op
-            // should impl logger
+            logger.warn("Failed to get user by ID: {}", id, e);
         }
 
         return null;
     }
 
     public User getByUsername(String username) {
+        logger.info("Getting user by username: {}", username);
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement st = conn.prepareStatement(
                 "SELECT * FROM users WHERE users.username = ?"
@@ -62,46 +80,36 @@ public class UserDAO implements DataAccessObject<User> {
             st.setString(1, username);
             ResultSet rs = st.executeQuery();
             if (rs.next()) {
-                return new User(
-                    rs.getInt("id"),
-                    rs.getString("username"),
-                    rs.getString("password"),
-                    rs.getString("fname"),
-                    rs.getString("lname"),
-                    UserLevel.valueOf(rs.getInt("level"))
-                );
+                return pack(rs);
             }
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+            logger.warn("Failed to get user by username: {}", username, e);
+        }
 
         return null;
     }
 
     @Override
     public List<User> getAll() {
+        logger.info("Getting all users");
         List<User> userList = new ArrayList<>();
 
         try (Connection conn = dataSource.getConnection()) {
             Statement st = conn.createStatement();
             ResultSet rs = st.executeQuery("SELECT * FROM users");
             while (rs.next()) {
-                userList.add(
-                    new User(
-                        rs.getInt("id"),
-                        rs.getString("username"),
-                        rs.getString("password"),
-                        rs.getString("fname"),
-                        rs.getString("lname"),
-                        UserLevel.valueOf(rs.getInt("level"))
-                    )
-                );
+                userList.add(pack(rs));
             }
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+            logger.warn("Failed to get all users", e);
+        }
 
         return userList;
     }
 
     @Override
     public boolean insert(User user) {
+        logger.info("Inserting user: {}", user);
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -115,6 +123,7 @@ public class UserDAO implements DataAccessObject<User> {
             st.executeUpdate();
             conn.commit();
         } catch (NullPointerException | SQLException e) {
+            logger.warn("Failed to insert user: {}", user, e);
             return false;
         }
         return true;
@@ -122,6 +131,7 @@ public class UserDAO implements DataAccessObject<User> {
 
     @Override
     public boolean deleteByID(int id) {
+        logger.info("Deleting user by ID: {}", id);
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -131,12 +141,14 @@ public class UserDAO implements DataAccessObject<User> {
             st.executeUpdate();
             conn.commit();
         } catch (SQLException e) {
+            logger.warn("Failed to delete user by ID: {}", id, e);
             return false;
         }
         return true;
     }
 
     public boolean updateDataByID(int id, UserData data) {
+        logger.info("Updating user by ID: {}", id);
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -153,6 +165,7 @@ public class UserDAO implements DataAccessObject<User> {
             st.executeUpdate();
             conn.commit();
         } catch (SQLException e) {
+            logger.warn("Failed to update user by ID: {}", id, e);
             return false;
         }
         return true;
