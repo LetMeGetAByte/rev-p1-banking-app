@@ -74,6 +74,24 @@ public class AccountDAO implements DataAccessObject<Account> {
         return null;
     }
 
+    public Account getByNO(long no) {
+        logger.info("Getting account by no.: {}", no);
+        try (Connection conn = dataSource.getConnection()) {
+            PreparedStatement st = conn.prepareStatement(
+                "SELECT * FROM accounts WHERE accounts.id = ?"
+            );
+            st.setLong(1, no);
+            ResultSet rs = st.executeQuery();
+            if (rs.next()) {
+                return pack(rs);
+            }
+        } catch (SQLException e) {
+            logger.warn("Failed to get account by ID: {}", no, e);
+        }
+
+        return null;
+    }
+
     public List<Account> getByCustID(int id) {
         logger.info("Getting account by custID: {}", id);
         List<Account> accountList = new ArrayList<>();

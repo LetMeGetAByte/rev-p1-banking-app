@@ -19,19 +19,25 @@ public class TransactionService {
     private static final TransactionDAO transactionDao = new TransactionDAO();
     private static final TransactionService INSTANCE = new TransactionService();
 
+    private static final Account NO_LIMIT_ACC = accountDao.getByID(0);
+
     private TransactionService() {}
 
     public static final TransactionService instance() {
         return INSTANCE;
     }
     
-    public ServiceResult transfer(int originId, int destId, BigDecimal amount, TransactionType type) {
+    public ServiceResult transfer(Account org, Account dest, BigDecimal amount, TransactionType type) {
         if (amount.compareTo(new BigDecimal(0.009)) <= 0) {
             return new ServiceResult("Transaction", "Cannot transfer less than $0.01.", false);
         }
 
-        Account originAcc = accountDao.getByID(originId);
-        Account destAcc = accountDao.getByID(destId);
+        if (amount.compareTo(new BigDecimal(500000).setScale(3)) > 0) {
+            return new ServiceResult("Transaction", "Cannot transfer more than $500k at once.", false);
+        }
+
+        Account originAcc = accountDao.getByID(org.id());
+        Account destAcc = accountDao.getByID(dest.id());
 
         if (amount.compareTo(originAcc.balance()) > 0) {
             return new ServiceResult("Transaction", "Cannot transfer more funds than an account has", false);
@@ -65,15 +71,15 @@ public class TransactionService {
             );
     }
 
-    public ServiceResult transfer(int originId, int destId, BigDecimal amount) {
-        return transfer(originId, destId, amount, TransactionType.TRANSFER);
+    public ServiceResult transfer(Account org, Account dest, BigDecimal amount) {
+        return transfer(org, dest, amount, TransactionType.TRANSFER);
     }
     
-    public ServiceResult deposit(int accountId, BigDecimal amount) {
-        return transfer(0, accountId, amount, TransactionType.DEPOSIT);
+    public ServiceResult deposit(Account account, BigDecimal amount) {
+        return transfer(NO_LIMIT_ACC, account, amount, TransactionType.DEPOSIT);
     }
 
-    public ServiceResult withdraw(int accountId, BigDecimal amount) {
-        return transfer(accountId, 0, amount, TransactionType.WITHDRAWAL);
+    public ServiceResult withdraw(Account account, BigDecimal amount) {
+        return transfer(account, NO_LIMIT_ACC, amount, TransactionType.WITHDRAWAL);
     }
 }

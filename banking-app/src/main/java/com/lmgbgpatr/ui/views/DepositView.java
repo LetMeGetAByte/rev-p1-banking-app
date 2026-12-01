@@ -36,7 +36,7 @@ public class DepositView extends Renderable {
         Account account = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).toList().get(0);
         try {
             BigDecimal amount = new BigDecimal(amountState.text());
-            ServiceResult result = ctx.txService().deposit(account.id(), amount);
+            ServiceResult result = ctx.txService().deposit(account, amount);
             if (result.status()) {
                 ctx.cache().markTransactionsStale();
                 amountState.clear();
