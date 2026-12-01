@@ -13,6 +13,7 @@ import com.lmgbgpatr.service.TransactionService;
 import com.lmgbgpatr.ui.states.AppState;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.QueryCache;
+import com.lmgbgpatr.ui.states.ViewStack;
 import com.lmgbgpatr.ui.states.ViewState;
 import com.lmgbgpatr.ui.views.AccountView;
 import com.lmgbgpatr.ui.views.CreationView;

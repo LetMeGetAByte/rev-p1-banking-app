@@ -1,6 +1,7 @@
 package com.lmgbgpatr.ui.states;
 
 import com.lmgbgpatr.ui.views.AccountView;
+import com.lmgbgpatr.ui.views.CloseAccountView;
 import com.lmgbgpatr.ui.views.CreationView;
 import com.lmgbgpatr.ui.views.DashboardView;
 import com.lmgbgpatr.ui.views.DepositView;
@@ -21,6 +22,7 @@ public enum ViewState {
     Deposit,
     Withdraw,
     Transfer,
+    CloseAccount,
     Empty,
     Notify,
     Error;
@@ -34,6 +36,7 @@ public enum ViewState {
             case ViewState.Deposit -> DepositView.render();
             case ViewState.Withdraw -> WithdrawView.render();
             case ViewState.Transfer -> TransferView.render();
+            case ViewState.CloseAccount -> CloseAccountView.render();
             case ViewState.Notify -> NotifyView.render();
             case ViewState.Error -> ErrorView.render();
             default -> EmptyView.render();

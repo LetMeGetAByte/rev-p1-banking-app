@@ -150,6 +150,7 @@ public class AccountDAO implements DataAccessObject<Account> {
             st.setString(3, account.type().toString());
             st.setBoolean(4, account.isFrozen());
             st.setBigDecimal(5, account.balance());
+            st.setInt(6, id);
             st.executeUpdate();
             conn.commit();
         } catch (SQLException e) {

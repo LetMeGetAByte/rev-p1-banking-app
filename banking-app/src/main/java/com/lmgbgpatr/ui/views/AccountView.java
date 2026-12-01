@@ -15,6 +15,7 @@ import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.ListElement;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.event.KeyCode;
+import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.table.Row;
 
 public class AccountView extends Renderable {
@@ -46,7 +47,7 @@ public class AccountView extends Renderable {
                     case 0: ctx.pushView(ViewState.Deposit); break;
                     case 1: ctx.pushView(ViewState.Withdraw); break;
                     case 2: ctx.pushView(ViewState.Transfer); break;
-                    case 3: ctx.pushView(ViewState.Transfer); break;
+                    case 3: ctx.pushView(ViewState.CloseAccount); break;
                     default: ctx.popView();
                 }
                 return EventResult.HANDLED;
@@ -69,6 +70,19 @@ public class AccountView extends Renderable {
         if (account.isFrozen()) return "Bad";
 
         return "Good";
+    }
+
+    public static EventResult handleKey(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
+        
+        if (event.isCancel()) {
+            ctx.popView();
+        } else if (event.isKey(KeyCode.F1)) {
+            ctx.focus(TREE_ID);
+        } else {
+            return EventResult.UNHANDLED;
+        }
+        return EventResult.HANDLED;
     }
 
     public static Element render() {
@@ -96,16 +110,6 @@ public class AccountView extends Renderable {
             options.length(5)
         )
         .minWidth(dialogWidth)
-        .onKeyEvent(event -> {
-            if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
-            if (event.isCancel()) {
-                ctx.popView();
-            } else if (event.isKey(KeyCode.F1)) {
-                ctx.focus(TREE_ID);
-            } else {
-                return EventResult.UNHANDLED;
-            }
-            return EventResult.HANDLED;
-        });
+        .onKeyEvent(AccountView::handleKey);
     }
 }

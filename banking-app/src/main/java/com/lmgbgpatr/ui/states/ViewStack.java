@@ -1,4 +1,4 @@
-package com.lmgbgpatr.ui;
+package com.lmgbgpatr.ui.states;
 
 import java.time.Duration;
 import java.util.ArrayDeque;
@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import com.lmgbgpatr.ui.states.ViewState;
 import com.lmgbgpatr.ui.views.AccountView;
 import com.lmgbgpatr.ui.views.CreationView;
 import com.lmgbgpatr.ui.views.DashboardView;
