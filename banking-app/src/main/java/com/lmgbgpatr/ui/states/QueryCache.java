@@ -72,6 +72,11 @@ public class QueryCache {
         version++;
     }
 
+    public void markAccountsStale() {
+        accountsStale = true;
+        version++;
+    }
+
     public void markUsersStale() {
         usersStale = true;
         version++;

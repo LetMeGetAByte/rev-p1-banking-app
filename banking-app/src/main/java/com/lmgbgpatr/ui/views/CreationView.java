@@ -45,6 +45,7 @@ public class CreationView extends Renderable {
 
         if (status) {
             ctx.postNotify(new NotifyState("Account", "Account successfully created.", false));
+            ctx.cache().markAccountsStale();
         } else {
             ctx.postNotify(
                 new NotifyState(
