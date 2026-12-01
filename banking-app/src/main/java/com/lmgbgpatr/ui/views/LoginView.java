@@ -8,7 +8,7 @@ import static dev.tamboui.toolkit.Toolkit.tabs;
 import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.textInput;
 
-import com.lmgbgpatr.dto.AuthResult;
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.service.SessionContext;
 import com.lmgbgpatr.ui.Renderable;
@@ -61,7 +61,7 @@ public final class LoginView extends Renderable {
     }
 
     private static void callService() {
-        AuthResult result;
+        ServiceResult result;
         if (tabsState.selected() == 0) {
             result = ctx.authService().login(usernameState.text(), passwordState.text());
         } else {
@@ -73,7 +73,7 @@ public final class LoginView extends Renderable {
             );
         }
 
-        ctx.postNotify(new NotifyState(result.subject(), result.desc(), false));
+        ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
     }
 
     public static Element render() {

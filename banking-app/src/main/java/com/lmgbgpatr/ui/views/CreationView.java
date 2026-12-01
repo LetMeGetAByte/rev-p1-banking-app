@@ -7,6 +7,7 @@ import static dev.tamboui.toolkit.Toolkit.tabs;
 import static dev.tamboui.toolkit.Toolkit.text;
 
 import com.lmgbgpatr.dto.AccountType;
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
@@ -41,20 +42,13 @@ public class CreationView extends Renderable {
             tabsState.selected() == 1 ?
             AccountType.SAVING : AccountType.CHECKING;
 
-        boolean status = ctx.accountService().openAccount(type);
+        ServiceResult result = ctx.accountService().openAccount(type);
 
-        if (status) {
-            ctx.postNotify(new NotifyState("Account", "Account successfully created.", false));
+        if (result.status()) {
             ctx.cache().markAccountsStale();
-        } else {
-            ctx.postNotify(
-                new NotifyState(
-                    "Account",
-                    "An error occurred while creating your account. Please try again later.",
-                    false
-                )
-            );
         }
+
+        ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
     }
 
     public static EventResult handleKey(KeyEvent event) {

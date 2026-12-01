@@ -6,6 +6,7 @@ import static dev.tamboui.toolkit.Toolkit.text;
 
 import java.math.BigDecimal;
 
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
@@ -28,18 +29,15 @@ public class CloseAccountView extends Renderable {
 
     private static void close() {
         int accountID = ctx.state().get("selectedAccount", Integer.class);
-        boolean status = ctx.accountService().closeAccount(accountID);
-        if (status) {
+
+        ServiceResult result = ctx.accountService().closeAccount(accountID);
+
+        if (result.status()) {
             ctx.clearView();
-            ctx.postNotify(new NotifyState("Account", "Account was successfully closed.", false));
             ctx.cache().markTransactionsStale();
-        } else {
-            ctx.postNotify(
-                new NotifyState(
-                    "Account","An error occurred while closing your account. Please try again later.",false
-                )
-            );
         }
+        
+        ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
     }
 
     public static Element render() {

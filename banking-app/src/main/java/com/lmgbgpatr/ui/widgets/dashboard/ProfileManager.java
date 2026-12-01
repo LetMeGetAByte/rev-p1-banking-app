@@ -7,7 +7,7 @@ import static dev.tamboui.toolkit.Toolkit.row;
 import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.textInput;
 
-import com.lmgbgpatr.dto.AuthResult;
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
@@ -29,7 +29,7 @@ public class ProfileManager extends Renderable {
     private static TextInputState lnameState = new TextInputState(data.lname());
     
     private static void save() {
-        AuthResult result = ctx.authService().setUserData(
+        ServiceResult result = ctx.authService().setUserData(
             new UserData(
                 usernameState.text(),
                 null,

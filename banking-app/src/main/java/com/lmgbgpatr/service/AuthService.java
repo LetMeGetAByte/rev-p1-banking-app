@@ -4,7 +4,7 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import com.lmgbgpatr.dao.UserDAO;
-import com.lmgbgpatr.dto.AuthResult;
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.dto.UserLevel;
 import com.lmgbgpatr.model.User;
@@ -59,21 +59,21 @@ public class AuthService {
         return state.userData();
     }
 
-    public AuthResult setUserData(UserData data) {
+    public ServiceResult setUserData(UserData data) {
         String verUN = verifyText(data.username());
         String verFN = verifyText(data.fname());
         String verLN = verifyText(data.lname());
 
         if (verUN != null) {
-            return new AuthResult("Username", verUN);
+            return new ServiceResult("Username", verUN, false);
         }
 
         if (verFN != null) {
-            return new AuthResult("First name", verFN);
+            return new ServiceResult("First name", verFN, false);
         }
 
         if (verLN != null) {
-            return new AuthResult("Last name", verLN);
+            return new ServiceResult("Last name", verLN, false);
         }
 
         dao.updateDataByID(state.id(), data);
@@ -89,34 +89,34 @@ public class AuthService {
             )
         );
 
-        return new AuthResult("Profile", "Information saved.");
+        return new ServiceResult("Profile", "Information saved.", true);
     }
 
-    public AuthResult register(String username, String password, String fname, String lname) {
+    public ServiceResult register(String username, String password, String fname, String lname) {
         String verUN = verifyText(username);
         String verFN = verifyText(fname);
         String verLN = verifyText(lname);
         String verPass = verifyPassword(password);
 
         if (verUN != null) {
-            return new AuthResult("Username", verUN);
+            return new ServiceResult("Username", verUN, false);
         }
 
         if (verPass != null) {
-            return new AuthResult("Password", verPass);
+            return new ServiceResult("Password", verPass, false);
         }
 
         if (verFN != null) {
-            return new AuthResult("First name", verFN);
+            return new ServiceResult("First name", verFN, false);
         }
 
         if (verLN != null) {
-            return new AuthResult("Last name", verLN);
+            return new ServiceResult("Last name", verLN, false);
         }
 
         User verUser = dao.getByUsername(username);
         if (verUser != null) {
-            return new AuthResult("Username", "Already exists.");
+            return new ServiceResult("Username", "Already exists.", false);
         }
 
         User dummyUser = new User(
@@ -132,28 +132,28 @@ public class AuthService {
 
         verUser = dao.getByUsername(username);
         if (verUser == null) {
-            return new AuthResult("Registration", "An unknown error occurred.");
+            return new ServiceResult("Registration", "An unknown error occurred.", false);
         }
 
-        return new AuthResult("Registration", "Successfully registered. Please login.");
+        return new ServiceResult("Registration", "Successfully registered. Please login.", true);
     }
 
-    public AuthResult login(String username, String password) {
+    public ServiceResult login(String username, String password) {
         String verUN = verifyText(username);
         String verPass = verifyPassword(password);
 
         if (verUN != null) {
-            return new AuthResult("Username", verUN);
+            return new ServiceResult("Username", verUN, false);
         }
 
         if (verPass != null) {
-            return new AuthResult("Password", verPass);
+            return new ServiceResult("Password", verPass, false);
         }
 
         User user = dao.getByUsername(username);
 
         if (user == null || !encoder.matches(password, user.password())) {
-            return new AuthResult("Login", "Incorrect username or password.");
+            return new ServiceResult("Login", "Incorrect username or password.", false);
         }
 
         state.setUserData(
@@ -168,6 +168,6 @@ public class AuthService {
         state.setID(user.id());
         state.setLevel(user.level());
 
-        return new AuthResult("Login", String.format("Welcome, %s!", username));
+        return new ServiceResult("Login", String.format("Welcome, %s!", username), true);
     }
 }

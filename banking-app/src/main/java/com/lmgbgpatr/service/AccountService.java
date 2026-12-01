@@ -2,6 +2,7 @@ package com.lmgbgpatr.service;
 
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dto.AccountType;
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
 
 public class AccountService {
@@ -16,19 +17,30 @@ public class AccountService {
         return INSTANCE;
     }
 
-    public boolean openAccount(AccountType type) {
-        return dao.insert(
-            new Account(
-                -1,
-                state.id(),
-                type,
-                false,
-                null
-            )
-        );
+    public ServiceResult openAccount(AccountType type) {
+        boolean status =
+            dao.insert(
+                new Account(
+                    -1,
+                    state.id(),
+                    type,
+                    false,
+                    null
+                )
+            );
+        
+        if (status) {
+            return new ServiceResult("Account", "Account successfully created.", true);
+        } else {
+            return new ServiceResult(
+                "Account",
+                "An error occurred while creating your account. Please try again later.",
+                false
+            );
+        }
     }
 
-    public boolean closeAccount(int id) {
+    public ServiceResult closeAccount(int id) {
         Account account = dao.getByID(id);
 
         // ideally gNCAI should have error handling for -1
@@ -40,6 +52,16 @@ public class AccountService {
             account.balance()
         );
 
-        return dao.updateAccountByID(id, account);
+        boolean status = dao.updateAccountByID(id, account);
+
+        if (status) {
+            return new ServiceResult("Account", "Account was successfully closed.", true);
+        } else {
+            return new ServiceResult(
+                "Account",
+                "An error occurred while closing your account. Please try again later.",
+                false
+            );
+        }
     }
 }
