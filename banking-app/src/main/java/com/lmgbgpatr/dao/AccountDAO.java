@@ -180,7 +180,7 @@ public class AccountDAO implements DataAccessObject<Account> {
         try (Connection conn = dataSource.getConnection()) {
             Statement st = conn.createStatement();
             ResultSet rs = st.executeQuery(
-                "SELECT nextval(closed_account_id_seq)"
+                "SELECT nextval('closed_account_id_seq')"
             );
             if (rs.next()) {
                 return rs.getInt(1);
