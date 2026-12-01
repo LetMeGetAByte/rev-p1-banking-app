@@ -70,9 +70,4 @@ public class QueryService {
                 .filter(tx -> filterTx(accountIds, tx))
                 .toList();
     }
-
-    @Override
-    public QueryService clone() throws UnsupportedOperationException {
-        throw new UnsupportedOperationException();
-    }
 }

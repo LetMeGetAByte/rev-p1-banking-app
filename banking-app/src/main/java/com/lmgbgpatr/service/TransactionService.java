@@ -48,9 +48,4 @@ public class TransactionService {
     public boolean withdraw(int accountId, BigDecimal amount) {
         return transfer(accountId, 0, amount);
     }
-
-    @Override
-    public TransactionService clone() throws UnsupportedOperationException {
-        throw new UnsupportedOperationException();
-    }
 }

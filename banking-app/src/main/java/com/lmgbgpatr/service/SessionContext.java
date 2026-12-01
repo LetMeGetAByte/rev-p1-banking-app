@@ -66,9 +66,4 @@ public class SessionContext {
     public UserLevel level() {
         return level;
     }
-
-    @Override 
-    public SessionContext clone() throws UnsupportedOperationException {
-        throw new UnsupportedOperationException();
-    }
 }

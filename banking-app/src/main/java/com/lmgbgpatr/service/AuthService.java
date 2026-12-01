@@ -170,9 +170,4 @@ public class AuthService {
 
         return new AuthResult("Login", String.format("Welcome, %s!", username));
     }
-
-    @Override
-    public AuthService clone() throws UnsupportedOperationException {
-        throw new UnsupportedOperationException();
-    }
 }

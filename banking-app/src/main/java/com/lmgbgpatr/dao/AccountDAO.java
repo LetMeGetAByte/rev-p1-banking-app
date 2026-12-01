@@ -104,14 +104,11 @@ public class AccountDAO implements DataAccessObject<Account> {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
-                "INSERT INTO accounts (id, custid, balance) " +
-                "VALUES (?, ?, ?, ?)"
+                "INSERT INTO accounts (custid, type) " +
+                "VALUES (?, ?)"
             );
-            st.setInt(1, account.id());
-            st.setInt(2, account.custID());
-            st.setString(3, account.type().toString());
-            st.setBoolean(4, account.isFrozen());
-            st.setBigDecimal(5, account.balance());
+            st.setInt(1, account.custID());
+            st.setString(2, account.type().toString());
             st.executeUpdate();
             conn.commit();
         } catch (NullPointerException | SQLException e) {
@@ -136,6 +133,31 @@ public class AccountDAO implements DataAccessObject<Account> {
         return true;
     }
 
+    public boolean updateAccountByID(int id, Account account) {
+        try (Connection conn = dataSource.getConnection()) {
+            conn.setAutoCommit(false);
+            PreparedStatement st = conn.prepareStatement(
+                "UPDATE accounts SET " +
+                "id = ?, " +
+                "custid = ?, " +
+                "type = ?, " +
+                "isfrozen = ?, " +
+                "balance = ? " +
+                "WHERE id = ?"
+            );
+            st.setInt(1, account.id());
+            st.setInt(2, 0); // 0 is the magic number for a special account
+            st.setString(3, account.type().toString());
+            st.setBoolean(4, account.isFrozen());
+            st.setBigDecimal(5, account.balance());
+            st.executeUpdate();
+            conn.commit();
+        } catch (SQLException e) {
+            return false;
+        }
+        return true;
+    }
+
     public boolean updateBalanceByID(int id, BigDecimal amount) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
@@ -151,5 +173,18 @@ public class AccountDAO implements DataAccessObject<Account> {
             return false;
         }
         return true;
+    }
+
+    public int getNextClosedAccountID() {
+        try (Connection conn = dataSource.getConnection()) {
+            Statement st = conn.createStatement();
+            ResultSet rs = st.executeQuery(
+                "SELECT nextval(closed_account_id_seq)"
+            );
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {}
+        return -1;
     }
 }
