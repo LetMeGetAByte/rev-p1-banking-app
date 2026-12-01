@@ -73,7 +73,7 @@ public class TransactionDAOTest {
             11,
             21,
             new BigDecimal(250.75),
-            TransactionType.WITHDRAWL,
+            TransactionType.WITHDRAWAL,
             OffsetDateTime.of(2026, 2, 20, 14, 45, 0, 0, systemZoneOffset)
         );
 

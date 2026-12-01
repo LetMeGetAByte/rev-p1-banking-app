@@ -130,14 +130,14 @@ public class AccountDAO implements DataAccessObject<Account> {
         } catch (SQLException e) {}
     }
 
-    public void updateBalanceByID(int id, double amount) {
+    public void updateBalanceByID(int id, BigDecimal amount) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
-                "UPDATE accounts SET balance  = ?" +
-                "WHERE id = ? "
+                "UPDATE accounts SET balance = ? " +
+                "WHERE id = ?"
             );
-            st.setBigDecimal(1, new BigDecimal(amount));
+            st.setBigDecimal(1, amount);
             st.setInt(2, id);
             st.executeUpdate();
             conn.commit();

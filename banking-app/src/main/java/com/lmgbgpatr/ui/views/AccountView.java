@@ -2,10 +2,7 @@ package com.lmgbgpatr.ui.views;
 
 import static dev.tamboui.toolkit.Toolkit.dialog;
 import static dev.tamboui.toolkit.Toolkit.list;
-import static dev.tamboui.toolkit.Toolkit.panel;
 import static dev.tamboui.toolkit.Toolkit.table;
-import static dev.tamboui.toolkit.Toolkit.tabs;
-import static dev.tamboui.toolkit.Toolkit.text;
 
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
@@ -14,21 +11,19 @@ import com.lmgbgpatr.ui.states.ViewState;
 import com.lmgbgpatr.ui.widgets.dashboard.TxViewer;
 
 import dev.tamboui.style.Color;
-import dev.tamboui.style.Style;
-import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.ListElement;
 import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyCode;
 import dev.tamboui.widgets.table.Row;
-import dev.tamboui.widgets.tabs.TabsState;
 
 public class AccountView extends Renderable {
 
     private static Account prevAccount;
     private static Account account;
 
-    private static boolean treeNeedsRefresh = false;
-
+    private static final String OPTIONS_ID = "account-options";
+    private static final String TREE_ID = "tx-tree";
     private static final ListElement<?> options =
         list()
             .add("Deposit")
@@ -37,7 +32,29 @@ public class AccountView extends Renderable {
             .add("Close Account")
             .add("Back")
             .highlightColor(Color.CYAN)
-            .autoScroll();
+            .autoScroll()
+            .id(OPTIONS_ID)
+            .focusable();
+
+    static {
+        options.onKeyEvent(event -> {
+            if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
+
+            if (event.isConfirm()) {
+                int sel = options.selected();
+                switch (sel) {
+                    case 0: ctx.pushView(ViewState.Deposit); break;
+                    case 1: ctx.pushView(ViewState.Withdraw); break;
+                    case 2: ctx.pushView(ViewState.Transfer); break;
+                    case 3: ctx.pushView(ViewState.Transfer); break;
+                    default: ctx.popView();
+                }
+                return EventResult.HANDLED;
+            }
+
+            return EventResult.UNHANDLED;
+        });
+    }
 
     private static String getStanding() {
         if (account.isFrozen() && (prevAccount == null || !prevAccount.equals(account))) {
@@ -55,46 +72,40 @@ public class AccountView extends Renderable {
     }
 
     public static Element render() {
+        int accountID = ctx.state().get("selectedAccount", Integer.class);
         prevAccount = account;
-        account = ctx.state().get("selectedAccount", Account.class);
+        ctx.registerID(ViewState.Account, OPTIONS_ID);
+        account = ctx.cache().getAccounts().stream()
+                .filter(acc -> acc.id() == accountID)
+                .findFirst()
+                .orElseThrow();
 
-        if (treeNeedsRefresh) {
-            TxViewer.refresh();
-            treeNeedsRefresh = false;
-        }
+        int dialogWidth = TxViewer.preferredWidth() + 4;
 
         return dialog(
             "Account",
-            table()
-                .rows(
+            table().rows(
                     Row.from("No:   ", String.valueOf(account.id())),
                     Row.from("Balance:  ", String.valueOf(account.balance())),
                     Row.from("Standing:   ", getStanding())
-                ),
+                )
+                .length(3),
 
             TxViewer.render(),
 
-            options.onKeyEvent(event -> {
-                if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
-
-                if (event.isConfirm()) {
-                    int sel = options.selected();
-                    switch (sel) {
-                        case 0: ctx.pushView(ViewState.Deposit); break;
-                        case 1: ctx.pushView(ViewState.Withdraw); break;
-                        case 2: ctx.pushView(ViewState.Transfer); break;
-                        case 3: ctx.pushView(ViewState.Transfer); break;
-                        default: ctx.popView();
-                    }
-                } else {
-                    return EventResult.UNHANDLED;
-                }
-
-                return EventResult.HANDLED;
-            })
+            options.length(5)
         )
-        .id("account-view")
-        .focusable()
-        .onCancel(ctx::popView);
+        .minWidth(dialogWidth)
+        .onKeyEvent(event -> {
+            if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
+            if (event.isCancel()) {
+                ctx.popView();
+            } else if (event.isKey(KeyCode.F1)) {
+                ctx.focus(TREE_ID);
+            } else {
+                return EventResult.UNHANDLED;
+            }
+            return EventResult.HANDLED;
+        });
     }
 }

@@ -23,17 +23,18 @@ public class AccountManager extends Renderable {
     private static List<Account> accounts;
     private static List<String> accountsAsStrings;
     private static ListElement<?> accountsList;
-    
-    private static boolean needsRefresh = true;
+
+    private static long lastCacheVersion = -1;
 
     private static void storeSelectedAccount() {
-        ctx.state().put("selectedAccount", Account.class, accounts.get(accountsList.selected()));
+        ctx.state().put("selectedAccount", Integer.class, accounts.get(accountsList.selected()).id());
     }
 
     public static Element render() {
 
-        if (needsRefresh) {
-            accounts = ctx.queryService().getAccounts();
+        if (accountsList == null || lastCacheVersion != ctx.cache().version()) {
+            lastCacheVersion = ctx.cache().version();
+            accounts = ctx.cache().getAccounts();
 
             accountsAsStrings =
                 accounts
@@ -46,8 +47,6 @@ public class AccountManager extends Renderable {
                     .add("[+] Create Account")
                     .highlightColor(Color.CYAN)
                     .autoScroll();
-            
-            needsRefresh = false;
         }
 
         return panel("Account Manager",

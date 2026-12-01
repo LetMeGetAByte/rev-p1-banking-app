@@ -6,6 +6,7 @@ import com.lmgbgpatr.service.SessionContext;
 import com.lmgbgpatr.service.TransactionService;
 import com.lmgbgpatr.ui.states.AppState;
 import com.lmgbgpatr.ui.states.NotifyState;
+import com.lmgbgpatr.ui.states.QueryCache;
 import com.lmgbgpatr.ui.states.ViewState;
 
 public interface AppContext {
@@ -14,6 +15,7 @@ public interface AppContext {
     AuthService authService();
     TransactionService txService();
     QueryService queryService();
+    QueryCache cache();
     void postNotify(NotifyState state);
     void registerID(ViewState state, String id);
     void focus(String id);

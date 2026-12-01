@@ -1,12 +1,14 @@
 package com.lmgbgpatr.ui.widgets.dashboard;
 
 import static dev.tamboui.toolkit.Toolkit.panel;
+import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.tree;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,16 +19,44 @@ import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.ui.Renderable;
 
+import dev.tamboui.style.Color;
+import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.TreeElement;
 import dev.tamboui.widgets.tree.TreeNode;
 
 public class TxViewer extends Renderable {
 
-    private static Account account = ctx.state().get("selectedAccount", Account.class);
-    private static List<Transaction> txs = ctx.queryService().getTransactions();
+    private static final String TREE_ID = "tx-tree";
+    private static final int INDENT_PER_LEVEL = 3;
+    private static final int TREE_PREFIX_WIDTH = 4;
+    private static final int PANEL_CHROME_WIDTH = 4;
+    private static final int MIN_PANEL_WIDTH = CharWidth.of("Transactions") + 6;
+    private static final int MAX_VISIBLE_ROWS = 6;
 
-    private static TreeElement<?> generateHydratedTree() {
+    private static Account account;
+    private static List<Transaction> txs = List.of();
+    private static List<TreeNode<String>> rootNodes = List.of();
+    private static TreeElement<String> txTree;
+    private static long lastCacheVersion = -1;
+
+    private static TreeElement<String> generateHydratedTree() {
+        List<TreeNode<String>> roots = new ArrayList<>();
+
+        TreeElement<String> tree = tree();
+        tree.id(TREE_ID)
+            .focusable()
+            .highlightColor(Color.CYAN)
+            .scrollbar()
+            .nodeRenderer(node -> node.data() != null
+                ? text(node.label() + ": " + node.data())
+                : text(node.label()));
+
+        if (account == null || txs == null || txs.isEmpty()) {
+            rootNodes = roots;
+            return tree;
+        }
+
         ZoneId displayZone = ZoneId.systemDefault();
         DateTimeFormatter dateFmt = DateTimeFormatter.ISO_LOCAL_DATE;
         DateTimeFormatter timeFmt = DateTimeFormatter.ofPattern("HH:mm");
@@ -38,8 +68,6 @@ public class TxViewer extends Renderable {
                         LinkedHashMap::new,
                         Collectors.toList()
                 ));
-
-        TreeElement<String> txTree = tree();
 
         txsByDate.forEach((date, dayTxs) -> {
             TreeNode<String> dateNode = TreeNode.of(date.format(dateFmt));
@@ -61,21 +89,97 @@ public class TxViewer extends Renderable {
                 dateNode.add(txNode);
             }
 
-            txTree.add(dateNode);
+            roots.add(dateNode);
+            tree.add(dateNode);
         });
 
-        return txTree;
+        rootNodes = roots;
+        return tree;
+    }
+
+    private static void syncIfNeeded() {
+        Integer selectedID = ctx.state().get("selectedAccount", Integer.class);
+        long cacheVersion = ctx.cache().version();
+
+        boolean accountChanged = (selectedID == null && account != null)
+                || (selectedID != null && (account == null || account.id() != selectedID));
+
+        if (txTree == null || accountChanged || lastCacheVersion != cacheVersion) {
+            refresh();
+        }
+    }
+
+    private static int maxNodeWidth(List<TreeNode<String>> nodes, int depth, boolean visibleOnly) {
+        int max = 0;
+        for (TreeNode<String> node : nodes) {
+            String rendered = node.data() != null
+                ? node.label() + ": " + node.data()
+                : node.label();
+            int lineWidth = (depth * INDENT_PER_LEVEL) + TREE_PREFIX_WIDTH + CharWidth.of(rendered);
+            if (lineWidth > max) {
+                max = lineWidth;
+            }
+            if (!node.children().isEmpty() && (!visibleOnly || node.isExpanded())) {
+                int childMax = maxNodeWidth(node.children(), depth + 1, visibleOnly);
+                if (childMax > max) {
+                    max = childMax;
+                }
+            }
+        }
+        return max;
+    }
+
+    private static int countVisibleRows(List<TreeNode<String>> nodes) {
+        int count = 0;
+        for (TreeNode<String> node : nodes) {
+            count++;
+            if (node.isExpanded() && !node.children().isEmpty()) {
+                count += countVisibleRows(node.children());
+            }
+        }
+        return count;
+    }
+
+    public static int preferredWidth() {
+        syncIfNeeded();
+        int contentWidth = maxNodeWidth(rootNodes, 0, true) + PANEL_CHROME_WIDTH;
+        return Math.max(MIN_PANEL_WIDTH, contentWidth);
     }
 
     public static void refresh() {
-        account = ctx.state().get("selectedAccount", Account.class);
-        txs = ctx.queryService().getTransactions();
+        Integer accountID = ctx.state().get("selectedAccount", Integer.class);
+        lastCacheVersion = ctx.cache().version();
+
+        if (accountID == null) {
+            account = null;
+            txs = List.of();
+        } else {
+            account = ctx.cache().getAccounts().stream()
+                    .filter(acc -> acc.id() == accountID)
+                    .findFirst()
+                    .orElse(null);
+
+            txs = account == null
+                    ? List.of()
+                    : ctx.cache().getTransactions().stream()
+                            .filter(tx -> tx.orgID() == account.id() || tx.destID() == account.id())
+                            .toList();
+        }
+
+        txTree = generateHydratedTree();
     }
 
     public static Element render() {
+        syncIfNeeded();
+
+        int visibleRows = Math.max(1, Math.min(countVisibleRows(rootNodes), MAX_VISIBLE_ROWS));
+        int panelHeight = visibleRows + 2;
+
         return panel(
             "Transactions",
-            generateHydratedTree()
-        ).rounded().fill();
+            txTree
+        )
+        .rounded()
+        .length(panelHeight);
     }
 }

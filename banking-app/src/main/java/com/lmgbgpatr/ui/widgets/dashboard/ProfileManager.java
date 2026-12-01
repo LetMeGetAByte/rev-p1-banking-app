@@ -51,8 +51,6 @@ public class ProfileManager extends Renderable {
     }
 
     public static Element render() {
-        data = ctx.authService().getUserData();
-
         return panel(
             "Profile",
             column(

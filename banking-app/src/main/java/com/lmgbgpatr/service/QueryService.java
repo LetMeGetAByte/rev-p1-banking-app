@@ -31,36 +31,44 @@ public class QueryService {
         return INSTANCE;
     }
 
-    private static boolean filterAccount(Set<Integer> whitelist, Account account) {
-        return whitelist.contains(account.custID());
-    }
-
     private static boolean filterTx(Set<Integer> whitelist, Transaction tx) {
         return whitelist.contains(tx.orgID()) || whitelist.contains(tx.destID());
     }
 
     public List<User> getUsers() {
-        List<User> users = new ArrayList<>();
-
         if (state.isEmployee()) {
-            users = userDao.getAll();
-        } else {
-            users.add(userDao.getByID(state.id()));
+            return userDao.getAll();
         }
-
-        return users;
+        return List.of(userDao.getByID(state.id()));
     }
 
     public List<Account> getAccounts() {
-        Set<Integer> users = getUsers().stream().map(user -> user.id()).collect(Collectors.toSet());
-        List<Account> accounts = accountDao.getAll().stream().filter(acc -> filterAccount(users, acc)).toList();
-
-        return accounts;
+        if (state.isEmployee()) {
+            return accountDao.getAll();
+        }
+        int custId = state.id();
+        return accountDao.getByCustID(custId);
     }
 
     public List<Transaction> getTransactions() {
-        Set<Integer> accounts = getAccounts().stream().map(account -> account.custID()).collect(Collectors.toSet());
-        return transactionDao.getAll().stream().filter(tx -> filterTx(accounts, tx)).toList();
+        if (state.isEmployee()) {
+            return transactionDao.getAll();
+        }
+        return getTransactions(getAccounts());
+    }
+
+    // Replace with transactionDao.getByAccountIDs(accountIds) or a SQL JOIN
+    public List<Transaction> getTransactions(List<Account> accounts) {
+        if (state.isEmployee()) {
+            return transactionDao.getAll();
+        }
+        Set<Integer> accountIds = accounts.stream()
+                .map(Account::id)
+                .collect(Collectors.toSet());
+
+        return transactionDao.getAll().stream()
+                .filter(tx -> filterTx(accountIds, tx))
+                .toList();
     }
 
     @Override

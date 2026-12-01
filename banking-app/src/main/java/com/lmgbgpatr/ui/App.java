@@ -11,6 +11,7 @@ import com.lmgbgpatr.service.SessionContext;
 import com.lmgbgpatr.service.TransactionService;
 import com.lmgbgpatr.ui.states.AppState;
 import com.lmgbgpatr.ui.states.NotifyState;
+import com.lmgbgpatr.ui.states.QueryCache;
 import com.lmgbgpatr.ui.states.ViewState;
 import com.lmgbgpatr.ui.views.AccountView;
 import com.lmgbgpatr.ui.views.CreationView;
@@ -26,16 +27,17 @@ import dev.tamboui.toolkit.element.Element;
 public class App extends ToolkitApp implements AppContext {
     
     private final AppState state = new AppState();
-
+    
     private final AuthService authService = AuthService.instance();
     private final TransactionService txService = TransactionService.instance();
     private final QueryService queryService = QueryService.instance();
+    private final QueryCache cache = QueryCache.instance();
 
     private ViewStack viewStack;
 
     public App(String title) {
         state.put("title", String.class, title);
-        state.put("user", SessionContext.class, SessionContext.instance());
+        state.put("needsRefresh", Boolean.class, true);
 
         Renderable.setApp(this);
     }
@@ -58,6 +60,10 @@ public class App extends ToolkitApp implements AppContext {
 
     public QueryService queryService() {
         return queryService;
+    }
+
+    public QueryCache cache() {
+        return cache;
     }
 
     public void postNotify(NotifyState state) {
