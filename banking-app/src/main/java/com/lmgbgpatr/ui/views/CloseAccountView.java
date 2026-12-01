@@ -51,7 +51,7 @@ public class CloseAccountView extends Renderable {
         )
         .id("close-view")
         .focusable()
-        .bg(Color.RED)
+        .fg(Color.RED)
         .width(Math.max(BOTTOM_TEXT_WIDTH, WARNING_TEXT_WIDTH))
         .onConfirm(CloseAccountView::close)
         .onCancel(ctx::popView);
