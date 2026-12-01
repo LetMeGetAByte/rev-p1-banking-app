@@ -132,7 +132,7 @@ public class TransactionDAOTest {
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
 
-            Transaction actual = dao.getByOrgID(expected.orgID());
+            List<Transaction> actual = dao.getByOrgID(expected.orgID());
 
             assertEquals(expected, actual);
             verify(mockPstmt).setInt(1, expected.orgID());
@@ -143,7 +143,7 @@ public class TransactionDAOTest {
             when(mockRS.next()).thenReturn(false);
 
             int orgID = -1;
-            Transaction actual = dao.getByOrgID(orgID);
+            List<Transaction> actual = dao.getByOrgID(orgID);
 
             assertNull(actual);
             verify(mockPstmt).setInt(1, orgID);

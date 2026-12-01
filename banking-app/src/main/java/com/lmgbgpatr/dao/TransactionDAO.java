@@ -59,8 +59,69 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
         return null;
     }
 
+    /**
+     * Retrieves all txs where id matches either the orgid OR the destid.
+     * @param id - Account id
+     * @return List of matching txs
+     */
+    public List<Transaction> getByAccountIDs(int id) {
+        List<Transaction> transactionList = new ArrayList<>();
+        ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
+        try (Connection conn = dataSource.getConnection()) {
+            PreparedStatement st = conn.prepareStatement(
+                "SELECT * FROM transactions " +
+                "WHERE orgid = ? OR destid = ?"
+            );
+            st.setInt(1, id);
+            st.setInt(2, id);
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                transactionList.add(
+                    new Transaction(
+                    rs.getInt("id"),
+                    rs.getInt("orgid"),
+                    rs.getInt("destId"),
+                    rs.getBigDecimal("amount"),
+                    TransactionType.valueOf(rs.getString("type")),
+                    rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
+                ));
+            }
+        } catch (SQLException e) {}
+
+        return transactionList;
+    }
+
+    public List<Transaction> getByAccountIDs(Integer... ids) {
+        List<Transaction> transactionList = new ArrayList<>();
+        ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
+        try (Connection conn = dataSource.getConnection()) {
+            for (int id : ids) {
+                PreparedStatement st = conn.prepareStatement(
+                    "SELECT * FROM transactions " +
+                    "WHERE orgid = ? OR destid = ?"
+                );
+                st.setInt(1, id);
+                st.setInt(2, id);
+                ResultSet rs = st.executeQuery();
+                while (rs.next()) {
+                    transactionList.add(
+                        new Transaction(
+                        rs.getInt("id"),
+                        rs.getInt("orgid"),
+                        rs.getInt("destId"),
+                        rs.getBigDecimal("amount"),
+                        TransactionType.valueOf(rs.getString("type")),
+                        rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
+                    ));
+                }
+            }
+        } catch (SQLException e) {}
+
+        return transactionList;
+    }
     
-    public Transaction getByOrgID(int orgid) {
+    public List<Transaction> getByOrgID(int orgid) {
+        List<Transaction> transactionList = new ArrayList<>();
         ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement st = conn.prepareStatement(
@@ -68,19 +129,45 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
             );
             st.setInt(1, orgid);
             ResultSet rs = st.executeQuery();
-            if (rs.next()) {
-                return new Transaction(
+            while (rs.next()) {
+                transactionList.add(
+                    new Transaction(
                     rs.getInt("id"),
                     rs.getInt("orgid"),
                     rs.getInt("destId"),
                     rs.getBigDecimal("amount"),
                     TransactionType.valueOf(rs.getString("type")),
                     rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
-                );
+                ));
             }
         } catch (SQLException e) {}
 
-        return null;
+        return transactionList;
+    }
+
+    public List<Transaction> getByDestID(int destid) {
+        List<Transaction> transactionList = new ArrayList<>();
+        ZoneOffset systemZoneOffset = ZoneId.systemDefault().getRules().getOffset(Instant.now());
+        try (Connection conn = dataSource.getConnection()) {
+            PreparedStatement st = conn.prepareStatement(
+                "SELECT * FROM transactions WHERE transactions.destid = ?"
+            );
+            st.setInt(1, destid);
+            ResultSet rs = st.executeQuery();
+            while (rs.next()) {
+                transactionList.add(
+                    new Transaction(
+                    rs.getInt("id"),
+                    rs.getInt("orgid"),
+                    rs.getInt("destId"),
+                    rs.getBigDecimal("amount"),
+                    TransactionType.valueOf(rs.getString("type")),
+                    rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
+                ));
+            }
+        } catch (SQLException e) {}
+
+        return transactionList;
     }
 
     @Override
@@ -99,8 +186,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
                     rs.getBigDecimal("amount"),
                     TransactionType.valueOf(rs.getString("type")),
                     rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
-                )
-                );
+                ));
             }
         } catch (SQLException e) {}
 

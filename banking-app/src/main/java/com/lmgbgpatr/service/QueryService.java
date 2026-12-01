@@ -31,10 +31,6 @@ public class QueryService {
         return INSTANCE;
     }
 
-    private static boolean filterTx(Set<Integer> whitelist, Transaction tx) {
-        return whitelist.contains(tx.orgID()) || whitelist.contains(tx.destID());
-    }
-
     public List<User> getUsers() {
         if (state.isEmployee()) {
             return userDao.getAll();
@@ -57,17 +53,15 @@ public class QueryService {
         return getTransactions(getAccounts());
     }
 
-    // Replace with transactionDao.getByAccountIDs(accountIds) or a SQL JOIN
     public List<Transaction> getTransactions(List<Account> accounts) {
         if (state.isEmployee()) {
             return transactionDao.getAll();
         }
-        Set<Integer> accountIds = accounts.stream()
-                .map(Account::id)
-                .collect(Collectors.toSet());
 
-        return transactionDao.getAll().stream()
-                .filter(tx -> filterTx(accountIds, tx))
-                .toList();
+        return transactionDao.getByAccountIDs(
+            accounts.stream()
+                    .map(Account::id)
+                    .toArray(Integer[]::new)
+        );
     }
 }
