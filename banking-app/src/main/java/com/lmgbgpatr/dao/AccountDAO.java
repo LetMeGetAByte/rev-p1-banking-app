@@ -100,7 +100,7 @@ public class AccountDAO implements DataAccessObject<Account> {
     }
 
     @Override
-    public void insert(Account account) {
+    public boolean insert(Account account) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -114,11 +114,14 @@ public class AccountDAO implements DataAccessObject<Account> {
             st.setBigDecimal(5, account.balance());
             st.executeUpdate();
             conn.commit();
-        } catch (NullPointerException | SQLException e) {}
+        } catch (NullPointerException | SQLException e) {
+            return false;
+        }
+        return true;
     }
 
     @Override
-    public void deleteByID(int id) {
+    public boolean deleteByID(int id) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -127,10 +130,13 @@ public class AccountDAO implements DataAccessObject<Account> {
             st.setInt(1, id);
             st.executeUpdate();
             conn.commit();
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+            return false;
+        }
+        return true;
     }
 
-    public void updateBalanceByID(int id, BigDecimal amount) {
+    public boolean updateBalanceByID(int id, BigDecimal amount) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -141,6 +147,9 @@ public class AccountDAO implements DataAccessObject<Account> {
             st.setInt(2, id);
             st.executeUpdate();
             conn.commit();
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+            return false;
+        }
+        return true;
     }
 }

@@ -101,7 +101,7 @@ public class UserDAO implements DataAccessObject<User> {
     }
 
     @Override
-    public void insert(User user) {
+    public boolean insert(User user) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -114,11 +114,14 @@ public class UserDAO implements DataAccessObject<User> {
             st.setString(4, user.lname());
             st.executeUpdate();
             conn.commit();
-        } catch (NullPointerException | SQLException e) {}
+        } catch (NullPointerException | SQLException e) {
+            return false;
+        }
+        return true;
     }
 
     @Override
-    public void deleteByID(int id) {
+    public boolean deleteByID(int id) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -127,10 +130,13 @@ public class UserDAO implements DataAccessObject<User> {
             st.setInt(1, id);
             st.executeUpdate();
             conn.commit();
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+            return false;
+        }
+        return true;
     }
 
-    public void updateDataByID(int id, UserData data) {
+    public boolean updateDataByID(int id, UserData data) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -146,6 +152,9 @@ public class UserDAO implements DataAccessObject<User> {
             st.setInt(4, id);
             st.executeUpdate();
             conn.commit();
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+            return false;
+        }
+        return true;
     }
 }

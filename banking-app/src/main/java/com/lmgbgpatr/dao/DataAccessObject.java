@@ -21,11 +21,11 @@ public interface DataAccessObject<T> {
     * Inserts an object of type {@code T} into its corresponding table.
     * @param t the object to insert
     */
-    void insert(T t);
+    boolean insert(T t);
 
     /**
     * Deletes the object of type {@code T} with the matching ID.
     * @param id the ID of the object to delete
     */
-    void deleteByID(int id);
+    boolean deleteByID(int id);
 }

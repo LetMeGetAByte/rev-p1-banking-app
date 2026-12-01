@@ -105,7 +105,7 @@ public class NoteDAO implements DataAccessObject<Note> {
     }
 
     @Override
-    public void insert(Note note) {
+    public boolean insert(Note note) {
         try (MongoClient mongoClient = MongoClients.create(uri)) {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
             MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
@@ -118,22 +118,22 @@ public class NoteDAO implements DataAccessObject<Note> {
 
             collection.insertOne(doc);
         } catch (MongoException e) {
-            throw new RuntimeException("Failed to insert note " + note.id(), e);
+            return false;
         }
-
+        return true;
     }
 
     @Override
-    public void deleteByID(int id) {
+    public boolean deleteByID(int id) {
         try (MongoClient mongoClient = MongoClients.create(uri)) {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
             MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
 
             collection.deleteOne(eq("_id", id));
-            
-            
-        } catch (MongoException e) {}
-
+        } catch (MongoException e) {
+            return false;
+        }
+        return true;
     }
     
 }

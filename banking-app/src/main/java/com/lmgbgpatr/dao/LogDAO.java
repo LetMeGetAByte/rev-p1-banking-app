@@ -99,7 +99,7 @@ public class LogDAO implements DataAccessObject<Log> {
     }
 
     @Override
-    public void insert(Log log) {
+    public boolean insert(Log log) {
         try (MongoClient mongoClient = MongoClients.create(uri)) {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
             MongoCollection<Document> collection = database.getCollection("ActivityLogsBanking");
@@ -113,13 +113,13 @@ public class LogDAO implements DataAccessObject<Log> {
 
             collection.insertOne(doc);
         } catch (MongoException e) {
-            throw new RuntimeException("Failed to insert note " + log.id(), e);
+            return false;
         }
-
+        return true;
     }
 
     @Override
-    public void deleteByID(int id) {
+    public boolean deleteByID(int id) {
         try (MongoClient mongoClient = MongoClients.create(uri)) {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
             MongoCollection<Document> collection = database.getCollection("ActivityLogsBanking");
@@ -127,8 +127,10 @@ public class LogDAO implements DataAccessObject<Log> {
             collection.deleteOne(eq("_id", id));
             
             
-        } catch (MongoException e) {}
-
+        } catch (MongoException e) {
+            return false;
+        }
+        return true;
     }
 
 }

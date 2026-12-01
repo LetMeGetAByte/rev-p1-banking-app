@@ -108,7 +108,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
     }
 
     @Override
-    public void insert(Transaction transaction) {
+    public boolean insert(Transaction transaction) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -121,11 +121,14 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
             st.setString(4, transaction.type().toString());
             st.executeUpdate();
             conn.commit();
-        } catch (NullPointerException | SQLException e) {}
+        } catch (NullPointerException | SQLException e) {
+            return false;
+        }
+        return true;
     }
 
     @Override
-    public void deleteByID(int id) {
+    public boolean deleteByID(int id) {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -134,7 +137,10 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
             st.setInt(1, id);
             st.executeUpdate();
             conn.commit();
-        } catch (SQLException e) {}
+        } catch (SQLException e) {
+            return false;
+        }
+        return true;
     }
 
 }

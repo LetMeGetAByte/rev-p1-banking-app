@@ -23,7 +23,7 @@ public class TransactionService {
         return INSTANCE;
     }
     
-    public void transfer(int originId, int destId, BigDecimal amount) throws IllegalArgumentException {
+    public boolean transfer(int originId, int destId, BigDecimal amount) throws IllegalArgumentException {
 
         Account originAcc = accountDao.getByID(originId);
         Account destAcc = accountDao.getByID(destId);
@@ -32,19 +32,21 @@ public class TransactionService {
             throw new IllegalArgumentException("Cannot transfer more funds than an account has");
         }
 
-        accountDao.updateBalanceByID(originId, originAcc.balance().subtract(amount));
-        accountDao.updateBalanceByID(destId, destAcc.balance().add(amount));
+        boolean up0stat = accountDao.updateBalanceByID(originId, originAcc.balance().subtract(amount));
+        boolean up1stat = accountDao.updateBalanceByID(destId, destAcc.balance().add(amount));
 
         Transaction myTransaction = new Transaction(0, originId, destId, amount, TransactionType.TRANSFER, OffsetDateTime.now());
-        transactionDao.insert(myTransaction);
+        boolean insStat = transactionDao.insert(myTransaction);
+
+        return up0stat && up1stat && insStat;
     }
     
-    public void deposit(int accountId, BigDecimal amount) {
-        transfer(0, accountId, amount);
+    public boolean deposit(int accountId, BigDecimal amount) {
+        return transfer(0, accountId, amount);
     }
 
-    public void withdraw(int accountId, BigDecimal amount) {
-        transfer(accountId, 0, amount);
+    public boolean withdraw(int accountId, BigDecimal amount) {
+        return transfer(accountId, 0, amount);
     }
 
     @Override
