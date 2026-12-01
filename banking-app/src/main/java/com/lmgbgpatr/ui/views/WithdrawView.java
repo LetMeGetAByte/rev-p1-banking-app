@@ -32,13 +32,17 @@ public class WithdrawView extends Renderable {
         Account account = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).toList().get(0);
         try {
             BigDecimal amount = new BigDecimal(amountState.text());
-            ctx.txService().withdraw(account.id(), amount);
-            ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was successful.", false));
+            boolean withdrawStatus = ctx.txService().withdraw(account.id(), amount);
+            if (withdrawStatus) {
+                ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was successful.", false));
+                ctx.cache().markTransactionsStale();
+            } else {
+                ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was unsuccessful. Please try again later.", false));
+            }
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Amount", "Must be a valid number.", true));
         }
         amountState.clear();
-        ctx.cache().markTransactionsStale();
     }
 
     public static Element render() {

@@ -35,14 +35,18 @@ public class TransferView extends Renderable {
         Account account = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).toList().get(0);
         try {
             BigDecimal amount = new BigDecimal(amountState.text());
-            ctx.txService().transfer(account.id(), Integer.valueOf(destIDState.text()), amount);
-            ctx.postNotify(new NotifyState("Transfer", "Transfer was successful.", false));
+            boolean transferStatus = ctx.txService().transfer(account.id(), Integer.valueOf(destIDState.text()), amount);
+            if (transferStatus) {
+                ctx.postNotify(new NotifyState("Transfer", "Transfer was successful.", false));
+                ctx.cache().markTransactionsStale();
+            } else {
+                ctx.postNotify(new NotifyState("Transfer", "Transfer was unsuccessful. Please try again later.", false));
+            }
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Account No./Amount", "Must be a valid number.", true));
         }
         destIDState.clear();
         amountState.clear();
-        ctx.cache().markTransactionsStale();
     }
 
     public static Element render() {

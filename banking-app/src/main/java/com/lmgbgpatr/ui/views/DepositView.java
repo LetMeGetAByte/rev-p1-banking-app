@@ -34,13 +34,17 @@ public class DepositView extends Renderable {
         Account account = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).toList().get(0);
         try {
             BigDecimal amount = new BigDecimal(amountState.text());
-            ctx.txService().deposit(account.id(), amount);
-            ctx.postNotify(new NotifyState("Deposit", "Deposit was successful.", false));
+            boolean depositStatus = ctx.txService().deposit(account.id(), amount);
+            if (depositStatus) {
+                ctx.postNotify(new NotifyState("Deposit", "Deposit was successful.", false));
+                ctx.cache().markTransactionsStale();
+            } else {
+                ctx.postNotify(new NotifyState("Deposit", "Deposit was unsuccessful. Please try again later.", false));
+            }
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Amount", "Must be a valid number.", true));
         }
         amountState.clear();
-        ctx.cache().markTransactionsStale();
     }
 
     public static Element render() {
