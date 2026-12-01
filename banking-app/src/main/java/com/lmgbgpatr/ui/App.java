@@ -5,6 +5,7 @@ import static dev.tamboui.toolkit.Toolkit.stack;
 
 import java.util.Iterator;
 
+import com.lmgbgpatr.service.AccountService;
 import com.lmgbgpatr.service.AuthService;
 import com.lmgbgpatr.service.QueryService;
 import com.lmgbgpatr.service.SessionContext;
@@ -30,6 +31,7 @@ public class App extends ToolkitApp implements AppContext {
     
     private final AuthService authService = AuthService.instance();
     private final TransactionService txService = TransactionService.instance();
+    private final AccountService accountService = AccountService.instance();
     private final QueryService queryService = QueryService.instance();
     private final QueryCache cache = QueryCache.instance();
 
@@ -56,6 +58,10 @@ public class App extends ToolkitApp implements AppContext {
 
     public TransactionService txService() {
         return txService;
+    }
+
+    public AccountService accountService() {
+        return accountService;
     }
 
     public QueryService queryService() {

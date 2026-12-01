@@ -16,7 +16,7 @@ public class AccountService {
         return INSTANCE;
     }
 
-    public boolean openAccount(int id, AccountType type) {
+    public boolean openAccount(AccountType type) {
         return dao.insert(
             new Account(
                 -1,

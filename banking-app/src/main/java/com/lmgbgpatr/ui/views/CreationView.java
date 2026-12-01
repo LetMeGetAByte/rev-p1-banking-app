@@ -6,7 +6,9 @@ import static dev.tamboui.toolkit.Toolkit.spacer;
 import static dev.tamboui.toolkit.Toolkit.tabs;
 import static dev.tamboui.toolkit.Toolkit.text;
 
+import com.lmgbgpatr.dto.AccountType;
 import com.lmgbgpatr.ui.Renderable;
+import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
 
 import dev.tamboui.style.Color;
@@ -15,22 +17,62 @@ import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.event.KeyCode;
+import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.tabs.TabsState;
 
 public class CreationView extends Renderable {
 
     private static TabsState tabsState = new TabsState();
 
-    private static final String bottomText = "[enter] create / [esc] cancel";
-    private static final Integer bottomTextWidth = (int) (CharWidth.of(bottomText) * 1.25);
+    private static final String BOTTOM_TEXT = "[enter] create / [esc] cancel";
+    private static final Integer BOTTOM_TEXT_WIDTH = (int) (CharWidth.of(BOTTOM_TEXT) * 1.25);
 
-    private static final String[] tabTitles = {"Checking", "Saving"};
-    private static final Integer tabTitlesWidth = (int) ((tabTitles[0].length() + tabTitles[1].length()) * 2);
+    private static final String[] TAB_TITLES = {"Checking", "Saving"};
+    private static final Integer TAB_TITLES_WIDTH = (int) ((TAB_TITLES[0].length() + TAB_TITLES[1].length()) * 2);
 
-    private static final Element tabBar = tabs(tabTitles)
-        .state(tabsState)
-        .highlightStyle(Style.EMPTY.bold().fg(Color.CYAN).underlined())
-        .divider(" | ");
+    private static final Element TAB_BAR =
+        tabs(TAB_TITLES)
+            .state(tabsState)
+            .highlightStyle(Style.EMPTY.bold().fg(Color.CYAN).underlined())
+            .divider(" | ");
+
+    public static void create() {
+        AccountType type =
+            tabsState.selected() == 1 ?
+            AccountType.SAVING : AccountType.CHECKING;
+
+        boolean status = ctx.accountService().openAccount(type);
+
+        if (status) {
+            ctx.postNotify(new NotifyState("Account", "Account successfully created.", false));
+        } else {
+            ctx.postNotify(
+                new NotifyState(
+                    "Account",
+                    "An error occurred while creating your account. Please try again later.",
+                    false
+                )
+            );
+        }
+    }
+
+    public static EventResult handleKey(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Creation)) return EventResult.UNHANDLED;
+
+        if (event.code() == KeyCode.F1) {
+            tabsState.select(0);
+        } else if (event.code() == KeyCode.F2) {
+            tabsState.select(1);
+        } else if (event.isConfirm()) {
+            create();
+        } else if (event.isCancel()) {
+            ctx.popView();
+        } else {
+            return EventResult.UNHANDLED;
+        }
+
+        return EventResult.HANDLED;
+    }
 
     public static Element render() {
 
@@ -42,29 +84,15 @@ public class CreationView extends Renderable {
                 "Create Account",
                 row(
                     spacer(),
-                    tabBar,
+                    TAB_BAR,
                     spacer()
                 ),
-                text(bottomText)
+                text(BOTTOM_TEXT)
                     .centered()
                     .dim()
             )
-            .width(Math.max(bottomTextWidth, tabTitlesWidth))
+            .width(Math.max(BOTTOM_TEXT_WIDTH, TAB_TITLES_WIDTH))
             .rounded()
-            .onConfirm(null)
-            .onCancel(ctx::popView)
-            .onKeyEvent(event -> {
-                if (!ctx.peekView().equals(ViewState.Creation)) return EventResult.UNHANDLED;
-
-                if (event.code() == KeyCode.F1) {
-                    tabsState.select(0);
-                } else if (event.code() == KeyCode.F2) {
-                    tabsState.select(1);
-                } else {
-                    return EventResult.UNHANDLED;
-                }
-
-                return EventResult.HANDLED;
-            });
+            .onKeyEvent(CreationView::handleKey);
     }
 }

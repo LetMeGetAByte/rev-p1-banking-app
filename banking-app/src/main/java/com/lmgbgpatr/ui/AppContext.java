@@ -1,5 +1,6 @@
 package com.lmgbgpatr.ui;
 
+import com.lmgbgpatr.service.AccountService;
 import com.lmgbgpatr.service.AuthService;
 import com.lmgbgpatr.service.QueryService;
 import com.lmgbgpatr.service.SessionContext;
@@ -14,6 +15,7 @@ public interface AppContext {
     AppState state();
     AuthService authService();
     TransactionService txService();
+    AccountService accountService();
     QueryService queryService();
     QueryCache cache();
     void postNotify(NotifyState state);
