@@ -23,28 +23,27 @@ public class TransactionService {
         return INSTANCE;
     }
     
-    public void transfer(int originId, int destId, double amount) throws IllegalArgumentException {
+    public void transfer(int originId, int destId, BigDecimal amount) throws IllegalArgumentException {
 
         Account originAcc = accountDao.getByID(originId);
         Account destAcc = accountDao.getByID(destId);
-        BigDecimal decAmount = new BigDecimal(amount);
 
-        if (decAmount.compareTo(originAcc.balance()) < 0) {
+        if (amount.compareTo(originAcc.balance()) < 0) {
             throw new IllegalArgumentException("Cannot transfer more funds than an account has");
         }
 
-        accountDao.updateBalanceByID(originId, (originAcc.balance().subtract(decAmount)).doubleValue());
-        accountDao.updateBalanceByID(destId, (originAcc.balance().add(decAmount)).doubleValue());
+        accountDao.updateBalanceByID(originId, (originAcc.balance().subtract(amount)).doubleValue());
+        accountDao.updateBalanceByID(destId, (originAcc.balance().add(amount)).doubleValue());
 
         Transaction myTransaction = new Transaction(0, originId, destId, amount, TransactionType.TRANSFER, OffsetDateTime.now());
         transactionDao.insert(myTransaction);
     }
     
-    public void deposit(int accountId, double amount) {
+    public void deposit(int accountId, BigDecimal amount) {
         transfer(0, accountId, amount);
     }
 
-    public void withdraw(int accountId, double amount) {
+    public void withdraw(int accountId, BigDecimal amount) {
         transfer(accountId, 0, amount);
     }
 

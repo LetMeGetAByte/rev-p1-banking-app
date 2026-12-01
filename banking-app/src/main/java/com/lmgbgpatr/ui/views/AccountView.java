@@ -11,6 +11,7 @@ import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
+import com.lmgbgpatr.ui.widgets.dashboard.TxViewer;
 
 import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;
@@ -25,6 +26,8 @@ public class AccountView extends Renderable {
 
     private static Account prevAccount;
     private static Account account;
+
+    private static boolean treeNeedsRefresh = false;
 
     private static final ListElement<?> options =
         list()
@@ -55,6 +58,11 @@ public class AccountView extends Renderable {
         prevAccount = account;
         account = ctx.state().get("selectedAccount", Account.class);
 
+        if (treeNeedsRefresh) {
+            TxViewer.refresh();
+            treeNeedsRefresh = false;
+        }
+
         return dialog(
             "Account",
             table()
@@ -64,25 +72,26 @@ public class AccountView extends Renderable {
                     Row.from("Standing:   ", getStanding())
                 ),
 
-            options
-                .onKeyEvent(event -> {
-                    if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
+            TxViewer.render(),
 
-                    if (event.isConfirm()) {
-                        int sel = options.selected();
-                        switch (sel) {
-                            case 0: ctx.pushView(ViewState.Deposit); break;
-                            case 1: ctx.pushView(ViewState.Withdraw); break;
-                            case 2: ctx.pushView(ViewState.Transfer); break;
-                            case 3: ctx.pushView(ViewState.Transfer); break;
-                            default: ctx.popView();
-                        }
-                    } else {
-                        return EventResult.UNHANDLED;
+            options.onKeyEvent(event -> {
+                if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
+
+                if (event.isConfirm()) {
+                    int sel = options.selected();
+                    switch (sel) {
+                        case 0: ctx.pushView(ViewState.Deposit); break;
+                        case 1: ctx.pushView(ViewState.Withdraw); break;
+                        case 2: ctx.pushView(ViewState.Transfer); break;
+                        case 3: ctx.pushView(ViewState.Transfer); break;
+                        default: ctx.popView();
                     }
+                } else {
+                    return EventResult.UNHANDLED;
+                }
 
-                    return EventResult.HANDLED;
-                })
+                return EventResult.HANDLED;
+            })
         )
         .id("account-view")
         .focusable()

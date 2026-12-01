@@ -1,5 +1,6 @@
 package com.lmgbgpatr.dao;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -48,7 +49,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
                     rs.getInt("id"),
                     rs.getInt("orgid"),
                     rs.getInt("destId"),
-                    rs.getDouble("amount"),
+                    rs.getBigDecimal("amount"),
                     TransactionType.valueOf(rs.getString("type")),
                     rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
                 );
@@ -72,7 +73,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
                     rs.getInt("id"),
                     rs.getInt("orgid"),
                     rs.getInt("destId"),
-                    rs.getDouble("amount"),
+                    rs.getBigDecimal("amount"),
                     TransactionType.valueOf(rs.getString("type")),
                     rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
                 );
@@ -95,7 +96,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
                     rs.getInt("id"),
                     rs.getInt("orgid"),
                     rs.getInt("destId"),
-                    rs.getDouble("amount"),
+                    rs.getBigDecimal("amount"),
                     TransactionType.valueOf(rs.getString("type")),
                     rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
                 )
@@ -116,7 +117,7 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
             );
             st.setInt(1, transaction.orgID());
             st.setInt(2, transaction.destID());
-            st.setDouble(3, transaction.amount());
+            st.setBigDecimal(3, transaction.amount());
             st.setString(4, transaction.type().toString());
             st.executeUpdate();
             conn.commit();

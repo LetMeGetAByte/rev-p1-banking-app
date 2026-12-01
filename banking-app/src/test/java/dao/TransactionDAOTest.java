@@ -8,6 +8,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -61,7 +62,7 @@ public class TransactionDAOTest {
             0,
             10,
             20,
-            100.50,
+            new BigDecimal(100.50),
             TransactionType.TRANSFER,
             OffsetDateTime.of(2026, 1, 15, 10, 30, 0, 0, systemZoneOffset)
         );
@@ -71,7 +72,7 @@ public class TransactionDAOTest {
             1,
             11,
             21,
-            250.75,
+            new BigDecimal(250.75),
             TransactionType.WITHDRAWL,
             OffsetDateTime.of(2026, 2, 20, 14, 45, 0, 0, systemZoneOffset)
         );
@@ -96,7 +97,7 @@ public class TransactionDAOTest {
             when(mockRS.getInt("id")).thenReturn(expected.id());
             when(mockRS.getInt("orgid")).thenReturn(expected.orgID());
             when(mockRS.getInt("destId")).thenReturn(expected.destID());
-            when(mockRS.getDouble("amount")).thenReturn(expected.amount());
+            when(mockRS.getBigDecimal("amount")).thenReturn(expected.amount());
             when(mockRS.getString("type")).thenReturn(expected.type().toString());
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
@@ -126,7 +127,7 @@ public class TransactionDAOTest {
             when(mockRS.getInt("id")).thenReturn(expected.id());
             when(mockRS.getInt("orgid")).thenReturn(expected.orgID());
             when(mockRS.getInt("destId")).thenReturn(expected.destID());
-            when(mockRS.getDouble("amount")).thenReturn(expected.amount());
+            when(mockRS.getBigDecimal("amount")).thenReturn(expected.amount());
             when(mockRS.getString("type")).thenReturn(expected.type().toString());
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
@@ -165,7 +166,7 @@ public class TransactionDAOTest {
             when(mockRS.getInt("id")).thenReturn(mockTx0.id(), mockTx1.id());
             when(mockRS.getInt("orgid")).thenReturn(mockTx0.orgID(), mockTx1.orgID());
             when(mockRS.getInt("destId")).thenReturn(mockTx0.destID(), mockTx1.destID());
-            when(mockRS.getDouble("amount")).thenReturn(mockTx0.amount(), mockTx1.amount());
+            when(mockRS.getBigDecimal("amount")).thenReturn(mockTx0.amount(), mockTx1.amount());
             when(mockRS.getString("type"))
                 .thenReturn(mockTx0.type().toString(), mockTx1.type().toString());
             when(mockRS.getTimestamp("timestamp")).thenReturn(
@@ -210,7 +211,7 @@ public class TransactionDAOTest {
 
             verify(mockPstmt).setInt(1, mockTx0.orgID());
             verify(mockPstmt).setInt(2, mockTx0.destID());
-            verify(mockPstmt).setDouble(3, mockTx0.amount());
+            verify(mockPstmt).setBigDecimal(3, mockTx0.amount());
             verify(mockPstmt).setString(4, mockTx0.type().toString());
             verify(mockPstmt, times(1)).executeUpdate();
             verify(mockConn, times(1)).setAutoCommit(false);
