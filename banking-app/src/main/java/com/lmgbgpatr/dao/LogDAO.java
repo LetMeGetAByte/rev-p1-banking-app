@@ -7,7 +7,9 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.time.OffsetDateTime;
 
 import com.lmgbgpatr.model.Log;
 import com.lmgbgpatr.model.Note;
@@ -26,9 +28,9 @@ import io.github.cdimascio.dotenv.Dotenv;
 
 
 public class LogDAO implements DataAccessObject<Log> {
-    private static final Dotenv dotenv = Dotenv.load();
 
-    String uri = dotenv.get("MONGOURL");
+    private static final Dotenv dotenv = Dotenv.load();
+    private static final String uri = dotenv.get("MONGOURL");
 
     @Override
     public Log getByID(int id) {
@@ -106,7 +108,7 @@ public class LogDAO implements DataAccessObject<Log> {
             .append("employeeId", log.employeeId())
             .append("actionType", log.actionType())
             .append("affectedId", log.affectedId())
-            .append("timestamp", log.timestamp())
+            .append("timestamp", Date.from(log.timestamp().toInstant()))
             .append("details", log.details());
 
             collection.insertOne(doc);
