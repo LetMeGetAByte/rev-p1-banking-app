@@ -10,7 +10,6 @@ import static dev.tamboui.toolkit.Toolkit.textInput;
 
 import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.dto.UserData;
-import com.lmgbgpatr.service.SessionContext;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;

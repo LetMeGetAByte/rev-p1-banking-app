@@ -3,7 +3,12 @@ package com.lmgbgpatr.service;
 import com.lmgbgpatr.dto.UserData;
 import com.lmgbgpatr.dto.UserLevel;
 
-public class SessionContext {
+/**
+ * Stores session information.
+ * <br>
+ * This should never be passed to the client. Only other services should access this.
+ */
+class SessionContext {
 
     private static final SessionContext INSTANCE = new SessionContext();
 

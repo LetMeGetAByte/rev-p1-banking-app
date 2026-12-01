@@ -58,10 +58,10 @@ public class QueryService {
             return transactionDao.getAll();
         }
 
-        return transactionDao.getByAccountIDs(
+        return transactionDao.getByAccountNOs(
             accounts.stream()
-                    .map(Account::id)
-                    .toArray(Integer[]::new)
+                    .map(Account::accNo)
+                    .toArray(Long[]::new)
         );
     }
 }

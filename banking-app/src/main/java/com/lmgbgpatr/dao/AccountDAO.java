@@ -149,8 +149,8 @@ public class AccountDAO implements DataAccessObject<Account> {
         return true;
     }
 
-    public boolean updateAccountByID(int id, Account account) {
-        logger.info("Updating account by ID: {}", id);
+    public boolean updateAccount(Account account) {
+        logger.info("Updating account: {}", account);
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
@@ -167,30 +167,41 @@ public class AccountDAO implements DataAccessObject<Account> {
             st.setString(3, account.type().toString());
             st.setString(4, account.standing().toString());
             st.setBigDecimal(5, account.balance());
-            st.setInt(6, id);
+            st.setInt(6, account.id());
             st.executeUpdate();
             conn.commit();
         } catch (SQLException e) {
-            logger.warn("Failed to update account by ID: {}", id, e);
+            logger.warn("Failed to update account: {}", account, e);
             return false;
         }
         return true;
     }
 
-    public boolean updateBalanceByID(int id, BigDecimal amount) {
-        logger.info("Updating account balance by ID: {}", id);
+    public boolean updateAccounts(Account... accounts) {
+        logger.info("Updating accounts: {}", (Object[]) accounts);
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
-            PreparedStatement st = conn.prepareStatement(
-                "UPDATE accounts SET balance = ? " +
-                "WHERE id = ?"
-            );
-            st.setBigDecimal(1, amount);
-            st.setInt(2, id);
-            st.executeUpdate();
+            for (Account account : accounts) {
+                PreparedStatement st = conn.prepareStatement(
+                    "UPDATE accounts SET " +
+                    "id = ?, " +
+                    "custid = ?, " +
+                    "type = ?, " +
+                    "standing = ?, " +
+                    "balance = ? " +
+                    "WHERE id = ?"
+                );
+                st.setInt(1, account.id());
+                st.setInt(2, account.custID());
+                st.setString(3, account.type().toString());
+                st.setString(4, account.standing().toString());
+                st.setBigDecimal(5, account.balance());
+                st.setInt(6, account.id());
+                st.executeUpdate();
+            }
             conn.commit();
         } catch (SQLException e) {
-            logger.warn("Failed to update account balance by ID: {}", id, e);
+            logger.warn("Failed to update accounts: {}", (Object[]) accounts, e);
             return false;
         }
         return true;

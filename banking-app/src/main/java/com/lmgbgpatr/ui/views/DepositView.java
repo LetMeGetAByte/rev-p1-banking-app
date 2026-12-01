@@ -10,6 +10,7 @@ import static dev.tamboui.toolkit.Toolkit.textInput;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.ui.Renderable;
@@ -35,17 +36,17 @@ public class DepositView extends Renderable {
         Account account = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).toList().get(0);
         try {
             BigDecimal amount = new BigDecimal(amountState.text());
-            boolean depositStatus = ctx.txService().deposit(account.id(), amount);
-            if (depositStatus) {
-                ctx.postNotify(new NotifyState("Deposit", "Deposit was successful.", false));
+            ServiceResult result = ctx.txService().deposit(account.id(), amount);
+            if (result.status()) {
+                ctx.postNotify(new NotifyState("Deposit", "Deposit was successful.", !result.status()));
                 ctx.cache().markTransactionsStale();
+                amountState.clear();
             } else {
-                ctx.postNotify(new NotifyState("Deposit", "Deposit was unsuccessful. Please try again later.", false));
+                ctx.postNotify(new NotifyState("Deposit", "Deposit was unsuccessful. Please try again later.", !result.status()));
             }
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Amount", "Must be a valid number.", true));
         }
-        amountState.clear();
     }
 
     public static EventResult handleKey(KeyEvent event) {

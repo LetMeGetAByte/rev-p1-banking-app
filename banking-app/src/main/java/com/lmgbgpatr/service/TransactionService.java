@@ -1,12 +1,14 @@
 package com.lmgbgpatr.service;
 
 import java.math.BigDecimal;
+import java.security.Provider.Service;
 import java.time.OffsetDateTime;
 
 import javax.sql.DataSource;
 
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.TransactionDAO;
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.dto.TransactionType;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
@@ -23,29 +25,51 @@ public class TransactionService {
         return INSTANCE;
     }
     
-    public boolean transfer(int originId, int destId, BigDecimal amount) throws IllegalArgumentException {
-
+    public ServiceResult transfer(int originId, int destId, BigDecimal amount, TransactionType type) {
         Account originAcc = accountDao.getByID(originId);
         Account destAcc = accountDao.getByID(destId);
 
         if (amount.compareTo(originAcc.balance()) > 0) {
-            throw new IllegalArgumentException("Cannot transfer more funds than an account has");
+            return new ServiceResult("Transaction", "Cannot transfer more funds than an account has", false);
         }
 
-        boolean up0stat = accountDao.updateBalanceByID(originId, originAcc.balance().subtract(amount));
-        boolean up1stat = accountDao.updateBalanceByID(destId, destAcc.balance().add(amount));
+        originAcc = originAcc.withBalance(originAcc.balance().subtract(amount));
+        destAcc = destAcc.withBalance(destAcc.balance().add(amount));
 
-        Transaction myTransaction = new Transaction(0, originId, destId, amount, TransactionType.TRANSFER, OffsetDateTime.now());
-        boolean insStat = transactionDao.insert(myTransaction);
+        boolean updateStatus = accountDao.updateAccounts(originAcc, destAcc);
 
-        return up0stat && up1stat && insStat;
+        if (!updateStatus) {
+            return new ServiceResult(
+                "Transaction",
+                "An error occurred while completing your transaction. Please try again later.",
+                false
+            );
+        }
+
+        boolean txStatus = transactionDao.insert(
+            new Transaction(-1, originAcc.accNo(), destAcc.accNo(), amount, type, OffsetDateTime.now())
+        );
+
+        if (txStatus) {
+            return new ServiceResult("Transaction", "Transaction completed.", true);
+        }
+
+        return new ServiceResult(
+                "Transaction",
+                "An error occurred while completing your transaction, however your funds have been transferred successfully.",
+                false
+            );
+    }
+
+    public ServiceResult transfer(int originId, int destId, BigDecimal amount) {
+        return transfer(originId, destId, amount, TransactionType.TRANSFER);
     }
     
-    public boolean deposit(int accountId, BigDecimal amount) {
-        return transfer(0, accountId, amount);
+    public ServiceResult deposit(int accountId, BigDecimal amount) {
+        return transfer(0, accountId, amount, TransactionType.DEPOSIT);
     }
 
-    public boolean withdraw(int accountId, BigDecimal amount) {
-        return transfer(accountId, 0, amount);
+    public ServiceResult withdraw(int accountId, BigDecimal amount) {
+        return transfer(accountId, 0, amount, TransactionType.WITHDRAWAL);
     }
 }

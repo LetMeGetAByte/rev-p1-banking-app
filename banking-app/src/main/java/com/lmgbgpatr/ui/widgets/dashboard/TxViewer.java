@@ -73,10 +73,10 @@ public class TxViewer extends Renderable {
             TreeNode<String> dateNode = TreeNode.of(date.format(dateFmt));
 
             for (Transaction tx : dayTxs) {
-                boolean outgoing = tx.orgID() == account.id();
+                boolean outgoing = tx.orgNO() == account.id();
                 BigDecimal amount = outgoing ? tx.amount().negate() : tx.amount();
                 String directionLabel = outgoing ? "to" : "from";
-                String counterpartyId = String.valueOf(outgoing ? tx.destID() : tx.orgID());
+                String counterpartyId = String.valueOf(outgoing ? tx.destNO() : tx.orgNO());
                 String time = tx.timestamp().atZoneSameInstant(displayZone).format(timeFmt);
 
                 String sign = amount.signum() > 0 ? "+" : "";
@@ -162,7 +162,7 @@ public class TxViewer extends Renderable {
             txs = account == null
                     ? List.of()
                     : ctx.cache().getTransactions().stream()
-                            .filter(tx -> tx.orgID() == account.id() || tx.destID() == account.id())
+                            .filter(tx -> tx.orgNO() == account.id() || tx.destNO() == account.id())
                             .toList();
         }
 

@@ -9,6 +9,7 @@ import static dev.tamboui.toolkit.Toolkit.textInput;
 
 import java.math.BigDecimal;
 
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
@@ -36,18 +37,18 @@ public class TransferView extends Renderable {
         Account account = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).toList().get(0);
         try {
             BigDecimal amount = new BigDecimal(amountState.text());
-            boolean transferStatus = ctx.txService().transfer(account.id(), Integer.valueOf(destIDState.text()), amount);
-            if (transferStatus) {
-                ctx.postNotify(new NotifyState("Transfer", "Transfer was successful.", false));
+            ServiceResult result = ctx.txService().transfer(account.id(), Integer.valueOf(destIDState.text()), amount);
+            if (result.status()) {
+                ctx.postNotify(new NotifyState("Transfer", "Transfer was successful.", !result.status()));
                 ctx.cache().markTransactionsStale();
+                destIDState.clear();
+                amountState.clear();
             } else {
-                ctx.postNotify(new NotifyState("Transfer", "Transfer was unsuccessful. Please try again later.", false));
+                ctx.postNotify(new NotifyState("Transfer", "Transfer was unsuccessful. Please try again later.", !result.status()));
             }
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Account No./Amount", "Must be a valid number.", true));
         }
-        destIDState.clear();
-        amountState.clear();
     }
 
     public static EventResult handleKey(KeyEvent event) {

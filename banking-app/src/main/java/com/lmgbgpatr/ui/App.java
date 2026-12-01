@@ -8,7 +8,6 @@ import java.util.Iterator;
 import com.lmgbgpatr.service.AccountService;
 import com.lmgbgpatr.service.AuthService;
 import com.lmgbgpatr.service.QueryService;
-import com.lmgbgpatr.service.SessionContext;
 import com.lmgbgpatr.service.TransactionService;
 import com.lmgbgpatr.ui.states.AppState;
 import com.lmgbgpatr.ui.states.NotifyState;

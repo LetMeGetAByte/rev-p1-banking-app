@@ -44,16 +44,12 @@ public class AccountService {
     public ServiceResult closeAccount(int id) {
         Account account = dao.getByID(id);
 
-        account = new Account(
-            account.id(),
-            0,
-            account.accNo(),
-            account.type(),
-            account.standing(),
-            account.balance()
-        );
+        if (account.custID() != state.id()) {
+            return new ServiceResult("Account", "Unauthorized closure.", false);
+        }
 
-        boolean status = dao.updateAccountByID(id, account);
+        // 0 is the magic number for the db's internal employee account
+        boolean status = dao.updateAccount(account.withCustID(0));
 
         if (status) {
             return new ServiceResult("Account", "Account was successfully closed.", true);

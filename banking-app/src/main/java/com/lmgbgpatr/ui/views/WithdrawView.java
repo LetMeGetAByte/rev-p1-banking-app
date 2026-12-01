@@ -9,6 +9,7 @@ import static dev.tamboui.toolkit.Toolkit.textInput;
 
 import java.math.BigDecimal;
 
+import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
@@ -33,12 +34,12 @@ public class WithdrawView extends Renderable {
         Account account = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).toList().get(0);
         try {
             BigDecimal amount = new BigDecimal(amountState.text());
-            boolean withdrawStatus = ctx.txService().withdraw(account.id(), amount);
-            if (withdrawStatus) {
-                ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was successful.", false));
+            ServiceResult result = ctx.txService().withdraw(account.id(), amount);
+            if (result.status()) {
+                ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was successful.", !result.status()));
                 ctx.cache().markTransactionsStale();
             } else {
-                ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was unsuccessful. Please try again later.", false));
+                ctx.postNotify(new NotifyState("Withdrawal", "Withdrawal was unsuccessful. Please try again later.", !result.status()));
             }
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Amount", "Must be a valid number.", true));

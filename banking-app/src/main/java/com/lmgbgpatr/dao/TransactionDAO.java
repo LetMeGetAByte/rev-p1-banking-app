@@ -49,8 +49,8 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
             ResultSet rs = (ResultSet) o;
             return new Transaction(
                 rs.getInt("id"),
-                rs.getInt("orgid"),
-                rs.getInt("destId"),
+                rs.getLong("orgno"),
+                rs.getLong("destno"),
                 rs.getBigDecimal("amount"),
                 TransactionType.valueOf(rs.getString("type")),
                 rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
@@ -81,87 +81,87 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
     }
 
     /**
-     * Retrieves all txs where id matches either the orgid OR the destid.
-     * @param id - Account id
+     * Retrieves all txs where no. matches either the orgid OR the destid.
+     * @param no - Account No.
      * @return List of matching txs
      */
-    public List<Transaction> getByAccountIDs(int id) {
-        logger.info("Getting transactions by account ID: {}", id);
+    public List<Transaction> getByAccountNO(long no) {
+        logger.info("Getting transactions by account no.: {}", no);
         List<Transaction> transactionList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement st = conn.prepareStatement(
                 "SELECT * FROM transactions " +
-                "WHERE orgid = ? OR destid = ?"
+                "WHERE orgno = ? OR destno = ?"
             );
-            st.setInt(1, id);
-            st.setInt(2, id);
+            st.setLong(1, no);
+            st.setLong(2, no);
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
                 transactionList.add(pack(rs));
             }
         } catch (SQLException e) {
-            logger.warn("Failed to get transactions by account ID: {}", id, e);
+            logger.warn("Failed to get transactions by account no.: {}", no, e);
         }
 
         return transactionList;
     }
 
-    public List<Transaction> getByAccountIDs(Integer... ids) {
-        logger.info("Getting transactions by account IDs: {}", (Object) ids);
+    public List<Transaction> getByAccountNOs(Long... nos) {
+        logger.info("Getting transactions by account no.s: {}", (Object) nos);
         List<Transaction> transactionList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection()) {
-            for (int id : ids) {
+            for (long no : nos) {
                 PreparedStatement st = conn.prepareStatement(
                     "SELECT * FROM transactions " +
-                    "WHERE orgid = ? OR destid = ?"
+                    "WHERE orgno = ? OR destno = ?"
                 );
-                st.setInt(1, id);
-                st.setInt(2, id);
+                st.setLong(1, no);
+                st.setLong(2, no);
                 ResultSet rs = st.executeQuery();
                 while (rs.next()) {
                     transactionList.add(pack(rs));
                 }
             }
         } catch (SQLException e) {
-            logger.warn("Failed to get transactions by account IDs: {}", (Object) ids, e);
+            logger.warn("Failed to get transactions by account no.s: {}", (Object) nos, e);
         }
 
         return transactionList;
     }
     
-    public List<Transaction> getByOrgID(int orgid) {
-        logger.info("Getting transactions by originating account ID: {}", orgid);
+    public List<Transaction> getByOrgNO(long orgno) {
+        logger.info("Getting transactions by originating account no.: {}", orgno);
         List<Transaction> transactionList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement st = conn.prepareStatement(
-                "SELECT * FROM transactions WHERE transactions.orgid = ?"
+                "SELECT * FROM transactions WHERE transactions.orgno = ?"
             );
-            st.setInt(1, orgid);
+            st.setLong(1, orgno);
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
                 transactionList.add(pack(rs));
             }
         } catch (SQLException e) {
-            logger.warn("Failed to get transactions by originating account ID: {}", orgid, e);
+            logger.warn("Failed to get transactions by originating account no.: {}", orgno, e);
         }
 
         return transactionList;
     }
 
-    public List<Transaction> getByDestID(int destid) {
-        logger.info("Getting transactions by destination account ID: {}", destid);
+    public List<Transaction> getByDestNO(long destno) {
+        logger.info("Getting transactions by destination account no.: {}", destno);
         List<Transaction> transactionList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection()) {
             PreparedStatement st = conn.prepareStatement(
-                "SELECT * FROM transactions WHERE transactions.destid = ?"
+                "SELECT * FROM transactions WHERE transactions.destno = ?"
             );
-            st.setInt(1, destid);
+            st.setLong(1, destno);
             ResultSet rs = st.executeQuery();
             while (rs.next()) {
                 transactionList.add(pack(rs));
             }
         } catch (SQLException e) {
-            logger.warn("Failed to get transactions by destination account ID: {}", destid, e);
+            logger.warn("Failed to get transactions by destination account no.: {}", destno, e);
         }
 
         return transactionList;
@@ -190,11 +190,11 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
-                "INSERT INTO transactions (orgid, destid, amount, type) " +
+                "INSERT INTO transactions (orgno, destno, amount, type) " +
                 "VALUES (?, ?, ?, ?)"
             );
-            st.setInt(1, transaction.orgID());
-            st.setInt(2, transaction.destID());
+            st.setLong(1, transaction.orgNO());
+            st.setLong(2, transaction.destNO());
             st.setBigDecimal(3, transaction.amount());
             st.setString(4, transaction.type().toString());
             st.executeUpdate();
