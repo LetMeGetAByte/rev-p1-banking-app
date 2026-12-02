@@ -8,28 +8,32 @@ import java.util.stream.Collectors;
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.dao.NoteDAO;
+import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.dao.TransactionDAO;
 import com.lmgbgpatr.dao.UserDAO;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.model.User;
+import com.lmgbgpatr.model.Log;
 
 public class QueryService {
 
     private static final QueryService INSTANCE = new QueryService(
-            new UserDAO(), new AccountDAO(), new TransactionDAO(), SessionContext.instance());
+            new UserDAO(), new AccountDAO(), new TransactionDAO(), SessionContext.instance(), new LogDAO());
 
     private final UserDAO userDao;
     private final AccountDAO accountDao;
     private final TransactionDAO transactionDao;
+    private final LogDAO logDao;
     private final SessionContext state;
 
     /** Package-private so tests can inject mocks. */
     public QueryService(UserDAO userDao, AccountDAO accountDao,
-                 TransactionDAO transactionDao, SessionContext state) {
+                 TransactionDAO transactionDao, SessionContext state, LogDAO logDao) {
         this.userDao = userDao;
         this.accountDao = accountDao;
         this.transactionDao = transactionDao;
+        this.logDao = logDao;
         this.state = state;
     }
 
@@ -76,5 +80,9 @@ public class QueryService {
                     .map(Account::accNo)
                     .toArray(Long[]::new)
         ).stream().map(tx -> censorTransaction(tx, accounts.getFirst().accNo())).toList();
+    }
+
+    public List<Log> getLogs() {
+        return logDao.getAll();
     }
 }

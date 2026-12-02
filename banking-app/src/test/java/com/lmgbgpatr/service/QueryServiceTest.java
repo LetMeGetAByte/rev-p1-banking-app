@@ -23,6 +23,7 @@ import org.mockito.quality.Strictness;
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.TransactionDAO;
 import com.lmgbgpatr.dao.UserDAO;
+import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.model.User;
@@ -42,13 +43,14 @@ class QueryServiceTest {
     @Mock UserDAO userDao;
     @Mock AccountDAO accountDao;
     @Mock TransactionDAO transactionDao;
+    @Mock LogDAO logDao;
     @Mock SessionContext session;
 
     QueryService service;
 
     @BeforeEach
     void setUp() {
-        service = new QueryService(userDao, accountDao, transactionDao, session);
+        service = new QueryService(userDao, accountDao, transactionDao, session, logDao);
     }
 
     private void asEmployee() {
