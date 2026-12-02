@@ -2,6 +2,7 @@ package com.lmgbgpatr.ui.widgets.dashboard;
 
 import static dev.tamboui.toolkit.Toolkit.panel;
 import static dev.tamboui.toolkit.Toolkit.row;
+import static dev.tamboui.toolkit.Toolkit.spacer;
 import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.tree;
 
@@ -18,13 +19,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.lmgbgpatr.dto.UserLevel;
+import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.User;
 import com.lmgbgpatr.ui.Renderable;
+import com.lmgbgpatr.ui.states.ViewState;
 
 import dev.tamboui.style.Color;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.TreeElement;
+import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyCode;
+import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.toggle.Toggle;
 import dev.tamboui.widgets.toggle.ToggleState;
 import dev.tamboui.widgets.tree.TreeNode;
@@ -44,11 +50,6 @@ public class UserManager extends Renderable {
     private static List<TreeNode<String>> rootNodes = List.of();
     private static TreeElement<String> userTree;
     private static long lastCacheVersion = -1;
-
-    private static Toggle sortByToggle = Toggle.builder().build();
-    private static Toggle orderToggle = Toggle.builder().build();
-    private static Toggle showCustomerToggle = Toggle.builder().build();
-    private static Toggle showEmployeeToggle = Toggle.builder().build();
 
     private static TreeElement<String> generateHydratedTree() {
         logger.info("Generating hydrated tree");
@@ -78,9 +79,15 @@ public class UserManager extends Renderable {
 
         usersByLevel.forEach((level, usersAtLevel) -> {
             switch (level) {
-                case UserLevel.CUSTOMER: if (!showCustomersState.isOn()) return;
-                case UserLevel.EMPLOYEE: if (!showEmployeesState.isOn()) return;
-                case UserLevel.UNAUTHORIZED: return;
+                case UserLevel.CUSTOMER -> {
+                    if (!showCustomersState.isOn()) return;
+                }
+                case UserLevel.EMPLOYEE -> {
+                    if (!showEmployeesState.isOn()) return;
+                }
+                case UserLevel.UNAUTHORIZED -> {
+                    return;
+                }
             }
 
             TreeNode<String> levelNode = TreeNode.of(level.toString());
@@ -123,6 +130,28 @@ public class UserManager extends Renderable {
         }
     }
 
+    private static EventResult handleKey(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
+
+        if (event.isKey(KeyCode.F1)) {
+            sortByState.toggle();
+            refresh();
+        } else if (event.isKey(KeyCode.F2)) {
+            orderState.toggle();
+            refresh();
+        } else if (event.isKey(KeyCode.F3)) {
+            showCustomersState.toggle();
+            refresh();
+        } else if (event.isKey(KeyCode.F4)) {
+            showEmployeesState.toggle();
+            refresh();
+        } else {
+            return EventResult.UNHANDLED;
+        }
+
+        return EventResult.HANDLED;
+    }
+
     public static void refresh() {
         logger.info("Refreshing data");
         lastCacheVersion = ctx.cache().version();
@@ -139,9 +168,24 @@ public class UserManager extends Renderable {
             "Users",
             row(
                 toggle(sortByState)
+                    .inlineChoice(true)
+                    .offLabel("username")
+                    .onLabel("id"),
+
+                toggle(orderState)
+                    .inlineChoice(true)
+                    .offLabel("DESC")
+                    .onLabel("ASC"),
+
+                toggle(showCustomersState)
+                    .inlineChoice(true),
+
+                toggle(showEmployeesState)
+                    .inlineChoice(true)
             ),
             userTree
         )
-        .fill();
+        .fill()
+        .onKeyEvent(UserManager::handleKey);
     }
 }

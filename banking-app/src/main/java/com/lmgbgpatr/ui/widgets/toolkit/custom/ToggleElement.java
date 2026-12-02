@@ -4,6 +4,7 @@ import dev.tamboui.layout.Rect;
 import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;
 import dev.tamboui.terminal.Frame;
+import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.RenderContext;
 import dev.tamboui.toolkit.element.Size;
 import dev.tamboui.toolkit.element.StyledElement;
@@ -16,19 +17,19 @@ import dev.tamboui.widgets.toggle.ToggleState;
  * A DSL wrapper for the Toggle widget.
  */
 public final class ToggleElement extends StyledElement<ToggleElement> {
-
-    private String offLabel = Toggle.DEFAULT_OFF_LABEL;
-    private String onLabel = Toggle.DEFAULT_ON_LABEL;
-    private String offSymbol = Toggle.DEFAULT_OFF_SYMBOL;
-    private String onSymbol = Toggle.DEFAULT_ON_SYMBOL;
-    private String separator = Toggle.DEFAULT_SEPARATOR;
-    private boolean inline = false;
     
-    private ToggleState state;
     private Color offColor = Color.RESET;
     private Color onColor = Color.RESET;
     private Color selectedColor = Color.RESET;
     private Color unselectedColor = Color.RESET;
+    private String offLabel = "NO";
+    private String onLabel = "YES";
+    private String offSymbol = "[OFF]";
+    private String onSymbol = "[ON]";
+    private String separator = " | ";
+    private boolean inlineChoice = false;
+    
+    private ToggleState state;
 
     public ToggleElement() {
         this.state = new ToggleState();
@@ -93,11 +94,34 @@ public final class ToggleElement extends StyledElement<ToggleElement> {
         return this;
     }
 
+    public ToggleElement inlineChoice(boolean inlineChoice) {
+        this.inlineChoice = inlineChoice;
+        return this;
+    }
+
     @Override
     public Size preferredSize(int availableWidth, int availableHeight, RenderContext context) {
-        int width = (state.isOn() ? onSymbol : offSymbol).length();
-        int height = 1;
-        return Size.of(width, height);
+        String offLbl = offLabel != null ? offLabel : "";
+        String onLbl = onLabel != null ? onLabel : "";
+        String offSym = offSymbol != null ? offSymbol : "";
+        String onSym = onSymbol != null ? onSymbol : "";
+
+        int offSymWidth = CharWidth.of(offSym);
+        int onSymWidth = CharWidth.of(onSym);
+
+        int width;
+        if (inlineChoice) {
+            String sep = separator != null ? separator : "";
+            int symbolsWidth = (offSymWidth > 0 ? offSymWidth + 1 : 0)
+                            + (onSymWidth > 0 ? onSymWidth + 1 : 0);
+            width = symbolsWidth + CharWidth.of(onLbl) + CharWidth.of(sep) + CharWidth.of(offLbl);
+        } else {
+            int offWidth = offSymWidth + (offLbl.isEmpty() ? 0 : 1 + CharWidth.of(offLbl));
+            int onWidth = onSymWidth + (onLbl.isEmpty() ? 0 : 1 + CharWidth.of(onLbl));
+            width = Math.max(offWidth, onWidth);
+        }
+
+        return Size.of(width, 1);
     }
 
     @Override
@@ -108,13 +132,15 @@ public final class ToggleElement extends StyledElement<ToggleElement> {
 
         Toggle.Builder builder = Toggle.builder()
             .style(context.currentStyle())
-            .inlineChoice(inline)
+            .inlineChoice(inlineChoice)
             .offColor(offColor)
             .onColor(onColor)
             .offSymbol(offSymbol)
             .onSymbol(onSymbol)
             .offLabel(offLabel)
             .onLabel(onLabel)
+            .selectedColor(selectedColor)
+            .unselectedColor(unselectedColor)
             .separator(separator);
 
         Toggle widget = builder.build();
