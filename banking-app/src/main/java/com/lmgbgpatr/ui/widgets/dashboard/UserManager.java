@@ -141,11 +141,12 @@ public class UserManager extends Renderable {
                 String summary = String.format("%s | %s", id, username);
 
                 TreeNode<String> userNode = TreeNode.of(summary);
-                userNode.add(TreeNode.of("id", id).leaf());
-                userNode.add(TreeNode.of("username", username).leaf());
-                userNode.add(TreeNode.of("first name", fname).leaf());
-                userNode.add(TreeNode.of("last name", lname).leaf());
-                userNode.add(TreeNode.of("level", level.toString()).leaf());
+                userNode.add(TreeNode.of("ID", id).leaf());
+                userNode.add(TreeNode.of("Username", username).leaf());
+                userNode.add(TreeNode.of("First Name", fname).leaf());
+                userNode.add(TreeNode.of("Last Name", lname).leaf());
+                userNode.add(TreeNode.of("Level", level.toString()).leaf());
+                userNode.add(TreeNode.of(">", "[Open Service Menu]").leaf());
 
                 levelNode.add(userNode);
             }
@@ -194,6 +195,14 @@ public class UserManager extends Renderable {
     }
 
     private static EventResult handleKeyUserTree(KeyEvent event ) {
+        if (event.isRight() && userTree.selectedNode().isLeaf()) {
+            String toggleLabel = userTree.selectedNode().label();
+            switch (toggleLabel) {
+                case ">" -> ctx.pushView(ViewState.Service);
+                default -> { return EventResult.UNHANDLED; }
+            }
+            refreshUserData();
+        }
         return EventResult.UNHANDLED;
     }
 
