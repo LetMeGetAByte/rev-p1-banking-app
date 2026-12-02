@@ -107,19 +107,21 @@ public class TxViewer extends Renderable {
                 txNode.add(TreeNode.of("amount", formattedAmount).leaf());
                 txNode.add(TreeNode.of("balance", balanceText).leaf());
 
-                long counterpartyNo = outgoing ? tx.destNO() : tx.orgNO();
-                if (counterpartyNo > 0 && counterpartyNo != account.accNo()) {
-                    String directionLabel = outgoing ? "to" : "from";
-                    txNode.add(
-                        TreeNode.of(
-                            directionLabel,
-                            String.format(
-                                "%s%04d",
-                                ctx.authService().isEmployee() ? "" : "...",
-                                counterpartyNo
-                            )
-                        ).leaf()
-                    );
+                if (!isDeposit && !isWithdrawal) {
+                    long counterpartyNo = outgoing ? tx.destNO() : tx.orgNO();
+                    if (counterpartyNo > 0 && counterpartyNo != account.accNo()) {
+                        String directionLabel = outgoing ? "to" : "from";
+                        txNode.add(
+                            TreeNode.of(
+                                directionLabel,
+                                String.format(
+                                    "%s%04d",
+                                    ctx.authService().isEmployee() ? "" : "...",
+                                    counterpartyNo
+                                )
+                            ).leaf()
+                        );
+                    }
                 }
 
                 dateNode.add(txNode);
