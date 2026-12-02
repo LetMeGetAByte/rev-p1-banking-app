@@ -39,6 +39,10 @@ public class TransactionService {
         Account originAcc = accountDao.getByID(org.id());
         Account destAcc = accountDao.getByID(dest.id());
 
+        if (originAcc.equals(destAcc)) {
+            return new ServiceResult("Transaction", "Cannot transfer funds into the same account.", false);
+        }
+
         if (amount.compareTo(originAcc.balance()) > 0) {
             return new ServiceResult("Transaction", "Cannot transfer more funds than an account has", false);
         }
