@@ -15,12 +15,20 @@ import com.lmgbgpatr.model.Account;
 public class AccountService {
 
     public static final Logger logger = LoggerFactory.getLogger(AccountService.class);
-
-    public static final AccountDAO dao = new AccountDAO();
-    public static final SessionContext state = SessionContext.instance();
     private static final AccountService INSTANCE = new AccountService();
 
-    private AccountService() {}
+    private final AccountDAO dao;
+    private final SessionContext state;
+
+    private AccountService() {
+        this(new AccountDAO(), SessionContext.instance());
+    }
+
+    // package-private for tests
+    AccountService(AccountDAO dao, SessionContext state) {
+        this.dao = dao;
+        this.state = state;
+    }
 
     public static AccountService instance() {
         return INSTANCE;
