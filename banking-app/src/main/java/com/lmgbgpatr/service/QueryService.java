@@ -15,25 +15,28 @@ import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.model.User;
 import com.lmgbgpatr.model.Log;
+import com.lmgbgpatr.model.Note;
 
 public class QueryService {
 
     private static final QueryService INSTANCE = new QueryService(
-            new UserDAO(), new AccountDAO(), new TransactionDAO(), SessionContext.instance(), new LogDAO());
+            new UserDAO(), new AccountDAO(), new TransactionDAO(), SessionContext.instance(), new LogDAO(), new NoteDAO());
 
     private final UserDAO userDao;
     private final AccountDAO accountDao;
     private final TransactionDAO transactionDao;
     private final LogDAO logDao;
+    private final NoteDAO noteDao;
     private final SessionContext state;
 
     /** Package-private so tests can inject mocks. */
     public QueryService(UserDAO userDao, AccountDAO accountDao,
-                 TransactionDAO transactionDao, SessionContext state, LogDAO logDao) {
+                 TransactionDAO transactionDao, SessionContext state, LogDAO logDao, NoteDAO noteDao) {
         this.userDao = userDao;
         this.accountDao = accountDao;
         this.transactionDao = transactionDao;
         this.logDao = logDao;
+        this.noteDao = noteDao;
         this.state = state;
     }
 
@@ -84,5 +87,9 @@ public class QueryService {
 
     public List<Log> getLogs() {
         return logDao.getAll();
+    }
+
+    public List<Note> getNotes() {
+        return noteDao.getAll();
     }
 }
