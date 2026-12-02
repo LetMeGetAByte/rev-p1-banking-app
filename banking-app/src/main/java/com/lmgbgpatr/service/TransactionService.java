@@ -16,16 +16,25 @@ import com.lmgbgpatr.model.Transaction;
 
 public class TransactionService {
 
-    private static final AccountDAO accountDao = new AccountDAO();
-    private static final TransactionDAO transactionDao = new TransactionDAO();
-    private static final TransactionService INSTANCE = new TransactionService();
+    private static final int NO_LIMIT_ACC_ID = 0;
 
-    private static final Account NO_LIMIT_ACC = accountDao.getByID(0);
+    private final AccountDAO accountDao;
+    private final TransactionDAO transactionDao;
 
-    private TransactionService() {}
+    // package-private so tests can inject mocks
+    TransactionService(AccountDAO accountDao, TransactionDAO transactionDao) {
+        this.accountDao = accountDao;
+        this.transactionDao = transactionDao;
+    }
 
-    public static final TransactionService instance() {
-        return INSTANCE;
+    // lazy holder: the DAOs are only created on first real use, not at class load
+    private static final class Holder {
+        static final TransactionService INSTANCE =
+            new TransactionService(new AccountDAO(), new TransactionDAO());
+    }
+
+    public static TransactionService instance() {
+        return Holder.INSTANCE;
     }
     
     public ServiceResult transfer(Account org, Account dest, BigDecimal amount, TransactionType type) {
@@ -97,10 +106,10 @@ public class TransactionService {
     }
     
     public ServiceResult deposit(Account account, BigDecimal amount) {
-        return transfer(NO_LIMIT_ACC, account, amount, TransactionType.DEPOSIT);
+        return transfer(accountDao.getByID(NO_LIMIT_ACC_ID), account, amount, TransactionType.DEPOSIT);
     }
 
     public ServiceResult withdraw(Account account, BigDecimal amount) {
-        return transfer(account, NO_LIMIT_ACC, amount, TransactionType.WITHDRAWAL);
+        return transfer(account, accountDao.getByID(NO_LIMIT_ACC_ID), amount, TransactionType.WITHDRAWAL);
     }
 }
