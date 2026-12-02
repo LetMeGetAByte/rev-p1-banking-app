@@ -71,6 +71,10 @@ public class AuthService {
         return state.isAuthorized();
     }
 
+    public boolean isEmployee() {
+        return state.isEmployee();
+    }
+
     public UserData getUserData() {
         return state.userData();
     }

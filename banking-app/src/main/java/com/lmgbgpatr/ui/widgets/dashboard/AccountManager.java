@@ -111,8 +111,14 @@ public class AccountManager extends Renderable {
             List<String> labels = new ArrayList<>();
             List<Account> mapped = new ArrayList<>();
 
-            appendSection("Checking", checkingAccounts, labels, mapped);
-            appendSection("Savings", savingAccounts, labels, mapped);
+            if (!checkingAccounts.isEmpty()) {
+                appendSection("Checking", checkingAccounts, labels, mapped);
+            }
+
+            if (!savingAccounts.isEmpty()) {
+                appendSection("Savings", savingAccounts, labels, mapped);
+            }
+
             if (!otherAccounts.isEmpty()) {
                 appendSection("Other", otherAccounts, labels, mapped);
             }

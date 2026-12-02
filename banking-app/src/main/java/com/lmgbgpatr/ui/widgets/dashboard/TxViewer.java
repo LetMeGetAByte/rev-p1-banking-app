@@ -177,6 +177,7 @@ public class TxViewer extends Renderable {
     }
 
     public static void refresh() {
+        logger.info("Refreshing data");
         Integer accountID = ctx.state().get("selectedAccount", Integer.class);
         lastCacheVersion = ctx.cache().version();
 
