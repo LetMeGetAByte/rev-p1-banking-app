@@ -1,4 +1,4 @@
-package com.lmgbgpatr.ui.widgets.dashboard;
+package com.lmgbgpatr.ui.widgets;
 
 import static dev.tamboui.toolkit.Toolkit.panel;
 import static dev.tamboui.toolkit.Toolkit.text;

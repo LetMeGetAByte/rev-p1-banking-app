@@ -11,7 +11,6 @@ import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
-import com.lmgbgpatr.ui.widgets.dashboard.TxViewer;
 
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;

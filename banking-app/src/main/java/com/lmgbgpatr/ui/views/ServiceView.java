@@ -6,7 +6,7 @@ import static dev.tamboui.toolkit.Toolkit.dialog;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.ViewState;
 import com.lmgbgpatr.ui.widgets.AccountDetails;
-import com.lmgbgpatr.ui.widgets.dashboard.AccountManager;
+import com.lmgbgpatr.ui.widgets.AccountManager;
 import com.lmgbgpatr.ui.widgets.service.UserDetails;
 
 import dev.tamboui.toolkit.element.Element;

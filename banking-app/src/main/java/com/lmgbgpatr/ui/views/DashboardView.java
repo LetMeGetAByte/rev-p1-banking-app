@@ -6,9 +6,9 @@ import static dev.tamboui.toolkit.Toolkit.row;
 
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.ViewState;
-import com.lmgbgpatr.ui.widgets.dashboard.AccountManager;
+import com.lmgbgpatr.ui.widgets.AccountManager;
 import com.lmgbgpatr.ui.widgets.dashboard.ProfileManager;
-import com.lmgbgpatr.ui.widgets.dashboard.UserManager;
+import com.lmgbgpatr.ui.widgets.service.UserManager;
 
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.event.EventResult;
