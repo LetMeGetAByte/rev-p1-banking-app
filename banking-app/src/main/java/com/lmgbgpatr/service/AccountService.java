@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.lmgbgpatr.dao.AccountDAO;
+import com.lmgbgpatr.dto.AccountStanding;
 import com.lmgbgpatr.dto.AccountType;
 import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
@@ -97,6 +98,8 @@ public class AccountService {
         boolean status = dao.updateAccount(account.withCustID(0));
 
         if (status) {
+            Account closedAcc = new Account(account.id(), account.custID(), account.accNo(), account.type(), AccountStanding.CLOSED, account.balance());
+            dao.updateAccount(closedAcc);
             return new ServiceResult("Account", "Account was successfully closed.", true);
         } else {
             return new ServiceResult(
