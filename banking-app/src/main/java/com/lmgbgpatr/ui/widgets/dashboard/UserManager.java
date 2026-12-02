@@ -23,6 +23,7 @@ import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.User;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.ViewState;
+import com.lmgbgpatr.ui.widgets.toolkit.custom.ToggleElement;
 
 import dev.tamboui.style.Color;
 import dev.tamboui.text.CharWidth;
@@ -39,24 +40,63 @@ public class UserManager extends Renderable {
     
     private static final Logger logger = LoggerFactory.getLogger(UserManager.class);
     
-    private static final String TREE_ID = "user-tree";
+    private static final String FILTER_TREE_ID = "filter-tree";
+    private static final String USER_TREE_ID = "user-tree";
 
     private static final ToggleState sortByState = new ToggleState(); // true:id, false:username
     private static final ToggleState orderState = new ToggleState(); // true:asc, false:desc
     private static final ToggleState showCustomersState = new ToggleState(true);
-    private static final ToggleState showEmployeesState = new ToggleState(true);
+    private static final ToggleState showEmployeesState = new ToggleState(false);
 
     private static List<User> users = List.of();
     private static List<TreeNode<String>> rootNodes = List.of();
+    private static TreeElement<ToggleElement> filterTree;
     private static TreeElement<String> userTree;
     private static long lastCacheVersion = -1;
 
-    private static TreeElement<String> generateHydratedTree() {
-        logger.info("Generating hydrated tree");
+    private static TreeElement<ToggleElement> regenFilterTree() {
+        logger.info("Regenerating filter tree");
+
+        TreeElement<ToggleElement> tree = tree();
+        tree.id(FILTER_TREE_ID)
+            .focusable()
+            .highlightColor(Color.CYAN)
+            .nodeRenderer(node -> node.data() != null
+                ? row(text(node.label() + ": "), node.data())
+                : text(node.label()));
+
+        TreeNode<ToggleElement> root = TreeNode.of("Filters");
+
+        root.add(TreeNode.of("Sort by", toggle(sortByState)
+            .inlineChoice(true)
+            .offLabel("username")
+            .onLabel("id")).leaf());
+
+        root.add(TreeNode.of("Order", toggle(orderState)
+            .inlineChoice(true)
+            .offLabel("DESC")
+            .onLabel("ASC")).leaf());
+
+        root.add(TreeNode.of("Customers", toggle(showCustomersState)
+            .inlineChoice(true)
+            .offLabel("HIDE")
+            .onLabel("SHOW")).leaf());
+
+        root.add(TreeNode.of("Employees", toggle(showEmployeesState)
+            .inlineChoice(true)
+            .offLabel("HIDE")
+            .onLabel("SHOW")).leaf());
+
+        tree.add(root);
+        return tree;
+    }
+
+    private static TreeElement<String> regenUserTree() {
+        logger.info("Regenerating user tree");
         List<TreeNode<String>> roots = new ArrayList<>();
 
         TreeElement<String> tree = tree();
-        tree.id(TREE_ID)
+        tree.id(USER_TREE_ID)
             .focusable()
             .highlightColor(Color.CYAN)
             .scrollbar()
@@ -121,44 +161,70 @@ public class UserManager extends Renderable {
     private static void syncIfNeeded() {
         long cacheVersion = ctx.cache().version();
 
+        if (filterTree == null) {
+            logger.info(
+                "Sync needed, syncing: filter tree is null <-- {}",
+                filterTree == null
+            );
+            refreshFilterTree();
+        }
+
         if (userTree == null || lastCacheVersion != cacheVersion) {
             logger.info(
                 "Sync needed, syncing: cache version mismatch <-- {}",
                 lastCacheVersion != cacheVersion
             );
-            refresh();
+            refreshUserData();
         }
+    }
+
+    private static EventResult handleKeyFilterTree(KeyEvent event ) {
+        if (event.isRight() && filterTree.selectedNode().isLeaf()) {
+            String toggleLabel = filterTree.selectedNode().label();
+            switch (toggleLabel) {
+                case "Sort by" -> sortByState.toggle();
+                case "Order" -> orderState.toggle();
+                case "Customers" -> showCustomersState.toggle();
+                case "Employees" -> showEmployeesState.toggle();
+                default -> { return EventResult.UNHANDLED; }
+            }
+            refreshUserData();
+        }
+        return EventResult.UNHANDLED;
+    }
+
+    private static EventResult handleKeyUserTree(KeyEvent event ) {
+        return EventResult.UNHANDLED;
     }
 
     private static EventResult handleKey(KeyEvent event) {
         if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
 
         if (event.isKey(KeyCode.F1)) {
-            sortByState.toggle();
-            refresh();
+            ctx.focus(FILTER_TREE_ID);
         } else if (event.isKey(KeyCode.F2)) {
-            orderState.toggle();
-            refresh();
-        } else if (event.isKey(KeyCode.F3)) {
-            showCustomersState.toggle();
-            refresh();
-        } else if (event.isKey(KeyCode.F4)) {
-            showEmployeesState.toggle();
-            refresh();
+            ctx.focus(USER_TREE_ID);
         } else {
             return EventResult.UNHANDLED;
         }
 
+        refreshUserData();
         return EventResult.HANDLED;
     }
 
-    public static void refresh() {
-        logger.info("Refreshing data");
+    public static void refreshFilterTree() {
+        logger.info("Refreshing filter tree");
+
+        filterTree = regenFilterTree();
+    }
+
+    public static void refreshUserData() {
+        logger.info("Refreshing user data");
         lastCacheVersion = ctx.cache().version();
 
         users = ctx.cache().getUsers();
 
-        userTree = generateHydratedTree();
+        userTree = regenUserTree();
     }
 
     public static Element render() {
@@ -166,24 +232,8 @@ public class UserManager extends Renderable {
 
         return panel(
             "Users",
-            row(
-                toggle(sortByState)
-                    .inlineChoice(true)
-                    .offLabel("username")
-                    .onLabel("id"),
-
-                toggle(orderState)
-                    .inlineChoice(true)
-                    .offLabel("DESC")
-                    .onLabel("ASC"),
-
-                toggle(showCustomersState)
-                    .inlineChoice(true),
-
-                toggle(showEmployeesState)
-                    .inlineChoice(true)
-            ),
-            userTree
+            filterTree.onKeyEvent(UserManager::handleKeyFilterTree),
+            userTree.onKeyEvent(UserManager::handleKeyUserTree)
         )
         .fill()
         .onKeyEvent(UserManager::handleKey);
