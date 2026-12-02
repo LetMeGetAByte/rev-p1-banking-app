@@ -24,6 +24,12 @@ public class AuthService {
         return INSTANCE;
     }
 
+    private static String normalizeName(String name) {
+        StringBuilder sb = new StringBuilder(name.toLowerCase());
+        sb.replace(0, 1, sb.substring(0, 1).toUpperCase());
+        return sb.toString();
+    }
+
     /**
      * Verifies that text is ready to be sent to DAO.
      * <br>
@@ -83,8 +89,8 @@ public class AuthService {
                 new UserData(
                     data.username(),
                     state.password(),
-                    data.fname(),
-                    data.lname()
+                    normalizeName(data.fname()),
+                    normalizeName(data.lname())
                 )
             );
             return new ServiceResult("Profile", "Information saved.", status);
@@ -126,8 +132,8 @@ public class AuthService {
             -1,
             username,
             encoder.encode(password),
-            fname,
-            lname,
+            normalizeName(fname),
+            normalizeName(lname),
             UserLevel.UNAUTHORIZED
         );
 

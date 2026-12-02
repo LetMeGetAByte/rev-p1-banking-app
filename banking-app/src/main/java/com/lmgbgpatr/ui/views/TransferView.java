@@ -11,10 +11,12 @@ import java.math.BigDecimal;
 
 import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
+import com.lmgbgpatr.service.AccountService;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;
 
+import dev.tamboui.style.Color;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.event.EventResult;
@@ -54,6 +56,15 @@ public class TransferView extends Renderable {
         }
     }
 
+    public static Color accNoValidityToColor() {
+        try {
+            if (AccountService.isValidAccNo(Long.valueOf(destIDState.text()))) {
+                return Color.RESET;
+            }
+        } catch (NumberFormatException e) {}
+        return Color.RED;
+    }
+
     public static EventResult handleKey(KeyEvent event) {
         if (!ctx.peekView().equals(ViewState.Transfer)) return EventResult.UNHANDLED;
 
@@ -80,6 +91,7 @@ public class TransferView extends Renderable {
                 textInput(destIDState)
                     .placeholder("Recp Account No.")
                     .id(DESTID_INPUT_ID)
+                    .fg(accNoValidityToColor())
                     .onKeyEvent(TransferView::handleKey),
                 textInput(amountState)
                     .placeholder("Amount")

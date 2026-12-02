@@ -3,12 +3,17 @@ package com.lmgbgpatr.service;
 import java.math.BigDecimal;
 import java.math.MathContext;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dto.AccountType;
 import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
 
 public class AccountService {
+
+    public static final Logger logger = LoggerFactory.getLogger(AccountService.class);
 
     public static final AccountDAO dao = new AccountDAO();
     public static final SessionContext state = SessionContext.instance();
@@ -20,7 +25,35 @@ public class AccountService {
         return INSTANCE;
     }
 
+    public static boolean isValidAccNo(long no) {
+        logger.info("Validating account no.: {}", no);
+        long base = no / 10;
+        int total = 0;
+	    boolean is_second = true;
+
+        int digit;
+        while (base > 0) {
+            digit = (int) (base % 10);
+            if (is_second) {
+                digit *= 2;
+                if (digit > 9) {
+                    digit -= 9;
+                }
+            }
+
+            total += digit;
+            is_second = !is_second;
+            base /= 10;
+        }
+
+        long luhn = (10 - (total % 10)) % 10;
+        logger.info("Calculated luhn: {}", luhn);
+
+        return (no % 10) == luhn;
+    }
+
     public ServiceResult openAccount(AccountType type) {
+        logger.info("Opening account of type: {}", type);
         boolean status =
             dao.insert(
                 new Account(
@@ -45,6 +78,7 @@ public class AccountService {
     }
 
     public ServiceResult closeAccount(int id) {
+        logger.info("Closing account with id: {}", id);
         Account account = dao.getByID(id);
 
         if (account.custID() != state.id()) {
