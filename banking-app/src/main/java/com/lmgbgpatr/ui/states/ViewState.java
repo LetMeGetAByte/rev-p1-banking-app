@@ -9,6 +9,7 @@ import com.lmgbgpatr.ui.views.EmptyView;
 import com.lmgbgpatr.ui.views.ErrorView;
 import com.lmgbgpatr.ui.views.LoginView;
 import com.lmgbgpatr.ui.views.NotifyView;
+import com.lmgbgpatr.ui.views.ServiceView;
 import com.lmgbgpatr.ui.views.TransferView;
 import com.lmgbgpatr.ui.views.WithdrawView;
 
@@ -17,6 +18,7 @@ import dev.tamboui.toolkit.element.Element;
 public enum ViewState {
     Login,
     Dashboard,
+    Service,
     Account,
     Creation,
     Deposit,
@@ -31,6 +33,7 @@ public enum ViewState {
         return switch (state) {
             case ViewState.Login -> LoginView.render();
             case ViewState.Dashboard -> DashboardView.render();
+            case ViewState.Service -> ServiceView.render();
             case ViewState.Account -> AccountView.render();
             case ViewState.Creation -> CreationView.render();
             case ViewState.Deposit -> DepositView.render();
