@@ -30,6 +30,7 @@ public class ViewStack {
     private final Map<ViewState, String> registeredID = new HashMap<>();
     private final Set<ViewState> rendered = new HashSet<>();
     private final Deque<ViewState> views = new ArrayDeque<>();
+    private String pendingFocusId;
 
     public ViewStack(ToolkitRunner runner) {
         this.runner = runner;
@@ -61,10 +62,19 @@ public class ViewStack {
             return;
         }
 
-        runner.schedule(() -> focusManager.setFocus(targetId), Duration.ZERO);
+        focus(targetId);
+    }
+
+    private void flushPendingFocus() {
+        if (pendingFocusId != null) {
+            String targetId = pendingFocusId;
+            pendingFocusId = null;
+            runner.schedule(() -> focusManager.setFocus(targetId), Duration.ZERO);
+        }
     }
 
     public void focus(String id) {
+        pendingFocusId = id;
         runner.schedule(() -> focusManager.setFocus(id), Duration.ZERO);
     }
 
@@ -96,7 +106,6 @@ public class ViewStack {
             bubbleUp = true;
         }
 
-        Element e = ViewState.toElement(state);
         views.push(state);
         rendered.add(state);
         focusTop();
@@ -124,6 +133,7 @@ public class ViewStack {
     }
 
     public Stream<ViewState> stream() {
+        flushPendingFocus();
         return views.reversed().stream();
     }
 
@@ -132,6 +142,7 @@ public class ViewStack {
     }
 
     public Iterator<ViewState> iterator() {
+        flushPendingFocus();
         return views.descendingIterator();
     }
 

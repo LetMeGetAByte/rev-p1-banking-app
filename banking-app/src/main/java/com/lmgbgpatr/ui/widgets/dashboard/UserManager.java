@@ -154,7 +154,12 @@ public class UserManager extends Renderable {
     private static EventResult handleKeyFilterTree(KeyEvent event) {
         if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
 
-        if (event.isRight() && filterTree.selectedNode().isLeaf()) {
+        if (event.isKey(KeyCode.F1)) {
+            ctx.focus(USER_TREE_ID);
+            return EventResult.HANDLED;
+        }
+
+        if (event.isRight() && filterTree.selectedNode() != null && filterTree.selectedNode().isLeaf()) {
             String toggleLabel = filterTree.selectedNode().label();
             switch (toggleLabel) {
                 case "Sort by" -> sortByState.toggle();
@@ -164,6 +169,7 @@ public class UserManager extends Renderable {
                 default -> { return EventResult.UNHANDLED; }
             }
             refreshUserData();
+            return EventResult.HANDLED;
         }
         return EventResult.UNHANDLED;
     }
@@ -171,16 +177,21 @@ public class UserManager extends Renderable {
     private static EventResult handleKeyUserTree(KeyEvent event) {
         if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
 
-        if (event.isRight() && userTree.selectedNode().isLeaf()) {
+        if (event.isKey(KeyCode.F1)) {
+            ctx.focus(FILTER_TREE_ID);
+            return EventResult.HANDLED;
+        }
+
+        if (event.isRight() && userTree.selectedNode() != null && userTree.selectedNode().isLeaf()) {
             String toggleLabel = userTree.selectedNode().label();
             switch (toggleLabel) {
                 case "[OPEN SERVICE MENU]" -> {
                     ctx.setSelectedUserID(userTree.selectedNode().data().id());
                     ctx.pushView(ViewState.Service);
+                    return EventResult.HANDLED;
                 }
                 default -> { return EventResult.UNHANDLED; }
             }
-            refreshUserData();
         }
         return EventResult.UNHANDLED;
     }
@@ -190,14 +201,10 @@ public class UserManager extends Renderable {
 
         if (event.isKey(KeyCode.F1)) {
             ctx.focus(FILTER_TREE_ID);
-        } else if (event.isKey(KeyCode.F2)) {
-            ctx.focus(USER_TREE_ID);
-        } else {
-            return EventResult.UNHANDLED;
+            return EventResult.HANDLED;
         }
 
-        refreshUserData();
-        return EventResult.HANDLED;
+        return EventResult.UNHANDLED;
     }
 
     public static void refreshFilterTree() {

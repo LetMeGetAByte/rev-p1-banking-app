@@ -80,6 +80,12 @@ public class AccountManager extends Renderable {
     private static EventResult handleKey(KeyEvent event) {
         if (!ctx.peekView().equals(parentView)) return EventResult.UNHANDLED;
 
+        if (event.isCancel() && parentView.equals(ViewState.Service)) {
+            reset();
+            ctx.popView();
+            return EventResult.HANDLED;
+        }
+
         if (event.isConfirm()) {
             int sel = accountsList.selected();
 
