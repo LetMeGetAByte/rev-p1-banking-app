@@ -18,6 +18,8 @@ buildNumber.properties
 
 .vscode/
 
+.dbeaver/
+
 *.env
 
 logs/
