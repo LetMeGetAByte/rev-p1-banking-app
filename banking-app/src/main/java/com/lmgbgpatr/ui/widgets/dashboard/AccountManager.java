@@ -56,7 +56,8 @@ public class AccountManager extends Renderable {
             accountsAsStrings =
                 accounts
                     .stream()
-                    .map(Object::toString)
+                    .map(Account::accNo)
+                    .map(String::valueOf)
                     .collect(Collectors.toList());
 
             accountsList =

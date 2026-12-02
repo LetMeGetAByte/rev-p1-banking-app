@@ -12,6 +12,7 @@ import com.lmgbgpatr.ui.states.ViewState;
 import com.lmgbgpatr.ui.widgets.dashboard.TxViewer;
 
 import dev.tamboui.style.Color;
+import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.ListElement;
 import dev.tamboui.toolkit.event.EventResult;
@@ -94,16 +95,17 @@ public class AccountView extends Renderable {
                 .findFirst()
                 .orElseThrow();
 
-        int dialogWidth = TxViewer.preferredWidth() + 4;
+        String accNoString = String.valueOf(account.accNo());
+
+        int dialogWidth = Math.max(TxViewer.preferredWidth() + 4, (int) (CharWidth.of(accNoString) * 2.25));
 
         return dialog(
             "Account",
             table().rows(
-                    Row.from("No:   ", String.valueOf(account.id())),
-                    Row.from("Balance:  ", String.valueOf(account.balance())),
-                    Row.from("Standing:   ", getStanding())
-                )
-                .length(3),
+                    Row.from("No:", accNoString),
+                    Row.from("Balance:", String.valueOf(account.balance())),
+                    Row.from("Standing:", getStanding())
+                ),
 
             TxViewer.render(),
 
