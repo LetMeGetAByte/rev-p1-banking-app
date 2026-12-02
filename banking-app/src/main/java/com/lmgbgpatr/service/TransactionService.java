@@ -8,6 +8,7 @@ import javax.sql.DataSource;
 
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.TransactionDAO;
+import com.lmgbgpatr.dto.AccountStanding;
 import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.dto.TransactionType;
 import com.lmgbgpatr.model.Account;
@@ -45,6 +46,22 @@ public class TransactionService {
 
         if (amount.compareTo(originAcc.balance()) > 0) {
             return new ServiceResult("Transaction", "Cannot transfer more funds than an account has", false);
+        }
+
+        if (org.standing() == AccountStanding.FROZEN) {
+            return new ServiceResult("Transaction", "Cannot transfer funds from a frozen account", false);
+        }
+
+        if (dest.standing() == AccountStanding.FROZEN) {
+            return new ServiceResult("Transaction", "Cannot transfer funds to a frozen account", false);
+        }
+
+        if (org.standing() == AccountStanding.CLOSED) {
+            return new ServiceResult("Transaction", "Cannot transfer funds from a closed account", false);
+        }
+
+        if (dest.standing() == AccountStanding.CLOSED) {
+            return new ServiceResult("Transaction", "Cannot transfer funds to a closed account", false);
         }
 
         originAcc = originAcc.withBalance(originAcc.balance().subtract(amount));
