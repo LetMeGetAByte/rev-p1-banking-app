@@ -1,5 +1,6 @@
 package com.lmgbgpatr.ui.states;
 
+import java.util.Arrays;
 import java.util.List;
 
 import com.lmgbgpatr.model.Account;
@@ -44,8 +45,12 @@ public class QueryCache {
     }
 
     public List<Transaction> getTransactions() {
+        return getTransactions(getAccounts().toArray(Account[]::new));
+    }
+
+    public List<Transaction> getTransactions(Account... accounts) {
         if (txsStale) {
-            txs = queryService.getTransactions(getAccounts());
+            txs = queryService.getTransactions(Arrays.asList(accounts));
             txsStale = false;
         }
         return txs;

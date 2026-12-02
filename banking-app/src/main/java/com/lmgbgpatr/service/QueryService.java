@@ -27,6 +27,13 @@ public class QueryService {
 
     private QueryService() {}
 
+    private static Transaction censorTransaction(Transaction tx, long accNO) {
+        if (tx.orgNO() == accNO) {
+            return tx.withDestNO(tx.destNO() % 10000);
+        }
+        return tx.withOrgNO(tx.orgNO() % 10000);
+    }
+
     public static QueryService instance() {
         return INSTANCE;
     }
@@ -62,6 +69,6 @@ public class QueryService {
             accounts.stream()
                     .map(Account::accNo)
                     .toArray(Long[]::new)
-        );
+        ).stream().map(tx -> censorTransaction(tx, accounts.getFirst().accNo())).toList();
     }
 }

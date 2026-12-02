@@ -15,6 +15,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.ui.Renderable;
@@ -26,6 +29,8 @@ import dev.tamboui.toolkit.elements.TreeElement;
 import dev.tamboui.widgets.tree.TreeNode;
 
 public class TxViewer extends Renderable {
+
+    private static final Logger logger = LoggerFactory.getLogger(TxViewer.class);
 
     private static final String TREE_ID = "tx-tree";
     private static final int INDENT_PER_LEVEL = 3;
@@ -41,6 +46,7 @@ public class TxViewer extends Renderable {
     private static long lastCacheVersion = -1;
 
     private static TreeElement<String> generateHydratedTree() {
+        logger.info("Generating hydrated tree");
         List<TreeNode<String>> roots = new ArrayList<>();
 
         TreeElement<String> tree = tree();
@@ -73,7 +79,7 @@ public class TxViewer extends Renderable {
             TreeNode<String> dateNode = TreeNode.of(date.format(dateFmt));
 
             for (Transaction tx : dayTxs) {
-                boolean outgoing = tx.orgNO() == account.id();
+                boolean outgoing = tx.orgNO() == account.accNo();
                 BigDecimal amount = outgoing ? tx.amount().negate() : tx.amount();
                 String directionLabel = outgoing ? "to" : "from";
                 String counterpartyId = String.valueOf(outgoing ? tx.destNO() : tx.orgNO());
@@ -105,6 +111,7 @@ public class TxViewer extends Renderable {
                 || (selectedID != null && (account == null || account.id() != selectedID));
 
         if (txTree == null || accountChanged || lastCacheVersion != cacheVersion) {
+            logger.info("Sync needed, syncing: accountChanged <-- {}", accountChanged);
             refresh();
         }
     }
@@ -162,7 +169,7 @@ public class TxViewer extends Renderable {
             txs = account == null
                     ? List.of()
                     : ctx.cache().getTransactions().stream()
-                            .filter(tx -> tx.orgNO() == account.id() || tx.destNO() == account.id())
+                            .filter(tx -> tx.orgNO() == account.accNo() || tx.destNO() == account.accNo())
                             .toList();
         }
 

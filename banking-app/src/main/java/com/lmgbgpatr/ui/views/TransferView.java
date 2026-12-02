@@ -34,17 +34,21 @@ public class TransferView extends Renderable {
 
     private static void transfer() {
         int accountID = ctx.state().get("selectedAccount", Integer.class);
-        Account org = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).toList().get(0);
-        Account dest = ctx.cache().getAccounts().stream().filter(acc -> acc.accNo() == Long.valueOf(destIDState.text())).toList().get(0);
+        Account org = ctx.cache().getAccounts().stream().filter(acc -> acc.id() == accountID).findFirst().orElse(null);
+        Account dest = ctx.cache().getAccounts().stream().filter(acc -> acc.accNo() == Long.valueOf(destIDState.text())).findFirst().orElse(null);
         try {
-            BigDecimal amount = new BigDecimal(amountState.text());
-            ServiceResult result = ctx.txService().transfer(org, dest, amount);
-            if (result.status()) {
-                ctx.cache().markTransactionsStale();
-                destIDState.clear();
-                amountState.clear();
+            if (dest != null) {
+                BigDecimal amount = new BigDecimal(amountState.text());
+                ServiceResult result = ctx.txService().transfer(org, dest, amount);
+                if (result.status()) {
+                    ctx.cache().markTransactionsStale();
+                    destIDState.clear();
+                    amountState.clear();
+                }
+                ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
+            } else {
+                ctx.postNotify(new NotifyState("Account No.", "Could not find the associated account.", true));
             }
-            ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status()));
         } catch (NumberFormatException e) {
             ctx.postNotify(new NotifyState("Account No./Amount", "Must be a valid number.", true));
         }

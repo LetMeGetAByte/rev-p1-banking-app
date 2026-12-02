@@ -15,6 +15,7 @@ import dev.tamboui.style.Color;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.ListElement;
 import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyEvent;
 
 public class AccountManager extends Renderable {
 
@@ -26,6 +27,24 @@ public class AccountManager extends Renderable {
 
     private static void storeSelectedAccount() {
         ctx.state().put("selectedAccount", Integer.class, accounts.get(accountsList.selected()).id());
+    }
+
+    public static EventResult handleKey(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
+
+        if (event.isConfirm()) {
+            int sel = accountsList.selected();
+            if (sel == accounts.size()) {
+                ctx.pushView(ViewState.Creation);
+            } else {
+                storeSelectedAccount();
+                ctx.pushView(ViewState.Account);
+            }
+        } else {
+            return EventResult.UNHANDLED;
+        }
+
+        return EventResult.HANDLED;
     }
 
     public static Element render() {
@@ -48,23 +67,7 @@ public class AccountManager extends Renderable {
         }
 
         return panel("Account Manager",
-            accountsList.onKeyEvent(event -> {
-                if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
-
-                if (event.isConfirm()) {
-                    int sel = accountsList.selected();
-                    if (sel == accounts.size()) {
-                        ctx.pushView(ViewState.Creation);
-                    } else {
-                        storeSelectedAccount();
-                        ctx.pushView(ViewState.Account);
-                    }
-                } else {
-                    return EventResult.UNHANDLED;
-                }
-
-                return EventResult.HANDLED;
-            })
+            accountsList.onKeyEvent(AccountManager::handleKey)
         )
         .fill();
     }
