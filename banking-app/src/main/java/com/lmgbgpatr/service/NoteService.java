@@ -1,5 +1,7 @@
 package com.lmgbgpatr.service;
 
+import java.time.OffsetDateTime;
+
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.NoteDAO;
 import com.lmgbgpatr.dto.ServiceResult;
@@ -22,8 +24,8 @@ public class NoteService {
         return Holder.INSTANCE;
     }
 
-    public ServiceResult addNote(int accountID, int employeeID, String text, String[] tags) {
-        Note myNote = new Note(1, accountID, employeeID, text, tags);
+    public ServiceResult addNote(int accountID, int employeeID, String text, String[] tags, OffsetDateTime timestamp, int transactionID) {
+        Note myNote = new Note(1, accountID, employeeID, text, tags, timestamp, transactionID);
         boolean txStatus = noteDao.insert(myNote);
 
         if (txStatus) {

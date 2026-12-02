@@ -2,6 +2,9 @@ package com.lmgbgpatr.dao;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Date;
 
 import com.lmgbgpatr.model.Note;
 
@@ -32,10 +35,12 @@ public class NoteDAO implements DataAccessObject<Note> {
         Document noteDocument = (Document) o;
         return new Note(
             noteDocument.getInteger("_id"),
-            noteDocument.getInteger("accountId"),
-            noteDocument.getInteger("employeeId"),
+            noteDocument.getInteger("accountID"),
+            noteDocument.getInteger("employeeID"),
             noteDocument.getString("text"),
-            noteDocument.get("tags", String[].class)
+            noteDocument.get("tags", String[].class),
+            noteDocument.getDate("timestamp").toInstant().atOffset( ZoneOffset.UTC ),
+            noteDocument.getInteger("transactionID")
         );
     }
 
@@ -119,7 +124,9 @@ public class NoteDAO implements DataAccessObject<Note> {
             .append("accountId", note.accountID())
             .append("employeeId", note.employeeID())
             .append("text", note.text())
-            .append("tags", note.tags());
+            .append("tags", note.tags())
+            .append("timestamp", Date.from(note.timestamp().toInstant()))
+            .append("transactionID", note.transactionID());
 
             collection.insertOne(doc);
         } catch (MongoException e) {
