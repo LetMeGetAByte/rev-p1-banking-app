@@ -1,5 +1,8 @@
 package com.lmgbgpatr.service;
 
+import java.math.BigDecimal;
+import java.math.MathContext;
+
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dto.AccountType;
 import com.lmgbgpatr.dto.ServiceResult;
@@ -45,7 +48,15 @@ public class AccountService {
         Account account = dao.getByID(id);
 
         if (account.custID() != state.id()) {
-            return new ServiceResult("Account", "Unauthorized closure.", false);
+            return new ServiceResult("Account", "Unauthorized closure attempted.", false);
+        }
+
+        if (account.balance().compareTo(new BigDecimal(0.009)) > 0) {
+            return new ServiceResult(
+                "Account",
+                "Cannot close funded account. Please withdraw your funds first.",
+                false
+            );
         }
 
         // 0 is the magic number for the db's internal employee account
