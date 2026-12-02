@@ -1,8 +1,11 @@
 package com.lmgbgpatr.ui.widgets.dashboard;
 
 import static dev.tamboui.toolkit.Toolkit.panel;
+import static dev.tamboui.toolkit.Toolkit.row;
 import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.tree;
+
+import static com.lmgbgpatr.ui.widgets.toolkit.Toolkit.toggle;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,18 +25,30 @@ import dev.tamboui.style.Color;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.TreeElement;
+import dev.tamboui.widgets.toggle.Toggle;
+import dev.tamboui.widgets.toggle.ToggleState;
 import dev.tamboui.widgets.tree.TreeNode;
 
 public class UserManager extends Renderable {
     
     private static final Logger logger = LoggerFactory.getLogger(UserManager.class);
-
+    
     private static final String TREE_ID = "user-tree";
+
+    private static final ToggleState sortByState = new ToggleState(); // true:id, false:username
+    private static final ToggleState orderState = new ToggleState(); // true:asc, false:desc
+    private static final ToggleState showCustomersState = new ToggleState(true);
+    private static final ToggleState showEmployeesState = new ToggleState(true);
 
     private static List<User> users = List.of();
     private static List<TreeNode<String>> rootNodes = List.of();
     private static TreeElement<String> userTree;
     private static long lastCacheVersion = -1;
+
+    private static Toggle sortByToggle = Toggle.builder().build();
+    private static Toggle orderToggle = Toggle.builder().build();
+    private static Toggle showCustomerToggle = Toggle.builder().build();
+    private static Toggle showEmployeeToggle = Toggle.builder().build();
 
     private static TreeElement<String> generateHydratedTree() {
         logger.info("Generating hydrated tree");
@@ -62,6 +77,12 @@ public class UserManager extends Renderable {
                 ));
 
         usersByLevel.forEach((level, usersAtLevel) -> {
+            switch (level) {
+                case UserLevel.CUSTOMER: if (!showCustomersState.isOn()) return;
+                case UserLevel.EMPLOYEE: if (!showEmployeesState.isOn()) return;
+                case UserLevel.UNAUTHORIZED: return;
+            }
+
             TreeNode<String> levelNode = TreeNode.of(level.toString());
 
             for (User user : usersAtLevel) {
@@ -116,6 +137,9 @@ public class UserManager extends Renderable {
 
         return panel(
             "Users",
+            row(
+                toggle(sortByState)
+            ),
             userTree
         )
         .fill();

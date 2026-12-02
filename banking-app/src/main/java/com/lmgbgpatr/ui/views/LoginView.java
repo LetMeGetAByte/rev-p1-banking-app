@@ -26,18 +26,18 @@ import dev.tamboui.widgets.input.TextInputState;
 import dev.tamboui.widgets.tabs.TabsState;
 
 public final class LoginView extends Renderable {
-
-    private static TextInputState usernameState = new TextInputState();
-    private static TextInputState passwordState = new TextInputState();
-    private static TextInputState fnameState = new TextInputState();
-    private static TextInputState lnameState = new TextInputState();
-    private static TabsState tabsState = new TabsState();
-
+    
     private static final String BOTTOM_TEXT = "[enter] submit / [esc] exit";
     private static final String[] TAB_TITLES = {"Login", "Register"};
     
     private static final Integer BOTTOM_TEXT_WIDTH = (int) (CharWidth.of(BOTTOM_TEXT) * 1.25);
     private static final Integer TAB_TITLES_WIDTH = (int) (CharWidth.of(TAB_TITLES[0] + TAB_TITLES[1]) * 1.25);
+
+    private static final TextInputState usernameState = new TextInputState();
+    private static final TextInputState passwordState = new TextInputState();
+    private static final TextInputState fnameState = new TextInputState();
+    private static final TextInputState lnameState = new TextInputState();
+    private static final TabsState tabsState = new TabsState();
 
     private static TextInputElement generateField(String label) {
         if (label == null || label.strip().isEmpty()) {
