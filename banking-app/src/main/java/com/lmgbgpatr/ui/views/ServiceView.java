@@ -1,9 +1,13 @@
 package com.lmgbgpatr.ui.views;
 
+import static dev.tamboui.toolkit.Toolkit.column;
 import static dev.tamboui.toolkit.Toolkit.dialog;
 
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.ViewState;
+import com.lmgbgpatr.ui.widgets.AccountDetails;
+import com.lmgbgpatr.ui.widgets.dashboard.AccountManager;
+import com.lmgbgpatr.ui.widgets.service.UserDetails;
 
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.event.EventResult;
@@ -15,7 +19,8 @@ public class ServiceView extends Renderable {
         if (!ctx.peekView().equals(ViewState.Service)) return EventResult.UNHANDLED;
 
         if (event.isCancel()) {
-            ctx.quit();
+            AccountManager.reset();
+            ctx.popView();
         } else {
             return EventResult.UNHANDLED;
         }
@@ -24,8 +29,17 @@ public class ServiceView extends Renderable {
     }
 
     public static Element render() {
+        AccountManager.disableCreate();
+        AccountManager.setParentView(ViewState.Service);
+        
         return dialog(
-            "Service"
-        ).onKeyEvent(ServiceView::handleKey);
+            "Service",
+            column(
+                UserDetails.render(),
+                AccountManager.render()
+            )
+        )
+        .minWidth(Math.max(UserDetails.getWidth(), AccountManager.getWidth()))
+        .onKeyEvent(ServiceView::handleKey);
     }
 }

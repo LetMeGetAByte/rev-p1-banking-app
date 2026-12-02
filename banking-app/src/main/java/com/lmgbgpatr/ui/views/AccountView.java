@@ -29,6 +29,7 @@ public class AccountView extends Renderable {
 
     private static final String OPTIONS_ID = "account-options";
     private static final String TREE_ID = "tx-tree";
+    
     private static final ListElement<?> options =
         list()
             .add("Deposit")
@@ -40,12 +41,15 @@ public class AccountView extends Renderable {
             .autoScroll()
             .id(OPTIONS_ID)
             .focusable();
+    
+    private static boolean treeFocused = false;
 
     static {
         options.onKeyEvent(event -> {
             if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
 
             if (event.isConfirm()) {
+                treeFocused = false;
                 int sel = options.selected();
                 switch (sel) {
                     case 0: ctx.pushView(ViewState.Deposit); break;
@@ -65,9 +69,11 @@ public class AccountView extends Renderable {
         if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
 
         if (event.isCancel()) {
+            treeFocused = false;
             ctx.popView();
         } else if (event.isKey(KeyCode.F1)) {
-            ctx.focus(TREE_ID);
+            treeFocused = !treeFocused;
+            ctx.focus(treeFocused ? TREE_ID : OPTIONS_ID);
         } else {
             return EventResult.UNHANDLED;
         }
@@ -84,7 +90,7 @@ public class AccountView extends Renderable {
 
             options.length(5)
         )
-        .minWidth(AccountDetails.getMinWidth())
+        .minWidth(Math.max(TxViewer.preferredWidth() + 4, AccountDetails.getWidth()))
         .onKeyEvent(AccountView::handleKey);
     }
 }
