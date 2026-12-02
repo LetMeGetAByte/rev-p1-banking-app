@@ -4,7 +4,11 @@ import static dev.tamboui.toolkit.Toolkit.dialog;
 import static dev.tamboui.toolkit.Toolkit.list;
 import static dev.tamboui.toolkit.Toolkit.table;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 import com.lmgbgpatr.dto.AccountStanding;
+import com.lmgbgpatr.dto.AccountType;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
@@ -60,6 +64,10 @@ public class AccountView extends Renderable {
     }
 
     private static String getStanding() {
+        if (account.standing() == null) {
+            return "UNKNOWN";
+        }
+
         if (account.standing().equals(AccountStanding.FROZEN) && (prevAccount == null || !prevAccount.equals(account))) {
             ctx.postNotify(
                 new NotifyState(
@@ -73,9 +81,24 @@ public class AccountView extends Renderable {
         return account.standing().toString();
     }
 
+    private static String formatAccountType(AccountType type) {
+        if (type == null) {
+            return "Unknown";
+        }
+        String raw = type.name().toLowerCase();
+        return Character.toUpperCase(raw.charAt(0)) + raw.substring(1);
+    }
+
+    private static String formatBalance(BigDecimal balance) {
+        if (balance == null) {
+            return "$0.00";
+        }
+        return "$" + balance.setScale(2, RoundingMode.HALF_UP).toPlainString();
+    }
+
     public static EventResult handleKey(KeyEvent event) {
         if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
-        
+
         if (event.isCancel()) {
             ctx.popView();
         } else if (event.isKey(KeyCode.F1)) {
@@ -93,18 +116,33 @@ public class AccountView extends Renderable {
         account = ctx.cache().getAccounts().stream()
                 .filter(acc -> acc.id() == accountID)
                 .findFirst()
-                .orElseThrow();
+                .orElse(prevAccount);
 
+        String typeString = formatAccountType(account.type());
         String accNoString = String.valueOf(account.accNo());
+        String balanceString = formatBalance(account.balance());
+        String standingString = getStanding();
 
-        int dialogWidth = Math.max(TxViewer.preferredWidth() + 4, (int) (CharWidth.of(accNoString) * 2.25));
+        int maxDetailWidth = (int) (Math.max(
+            CharWidth.of("Standing: " + standingString),
+            Math.max(
+                CharWidth.of("Type: " + typeString),
+                Math.max(
+                    CharWidth.of("No: " + accNoString),
+                    CharWidth.of("Balance: " + balanceString)
+                )
+            )
+        ) * 1.75);
+
+        int dialogWidth = Math.max(TxViewer.preferredWidth() + 4, maxDetailWidth);
 
         return dialog(
             "Account",
             table().rows(
                     Row.from("No:", accNoString),
-                    Row.from("Balance:", String.valueOf(account.balance())),
-                    Row.from("Standing:", getStanding())
+                    Row.from("Type:", typeString),
+                    Row.from("Balance:", balanceString),
+                    Row.from("Standing:", standingString)
                 ),
 
             TxViewer.render(),
