@@ -75,10 +75,12 @@ public class AuthService {
         }
 
         if (verFN != null) {
+            verFN = verFN.substring(0, 1).toUpperCase() + verFN.substring(1);
             return new ServiceResult("First name", verFN, false);
         }
 
         if (verLN != null) {
+            verLN = verLN.substring(0, 1).toUpperCase() + verLN.substring(1);
             return new ServiceResult("Last name", verLN, false);
         }
 
