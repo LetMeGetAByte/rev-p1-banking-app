@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.lmgbgpatr.dto.TransactionType;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.ui.Renderable;
@@ -79,18 +80,40 @@ public class TxViewer extends Renderable {
             TreeNode<String> dateNode = TreeNode.of(date.format(dateFmt));
 
             for (Transaction tx : dayTxs) {
-                boolean outgoing = tx.orgNO() == account.accNo();
-                BigDecimal amount = outgoing ? tx.amount().negate() : tx.amount();
-                String directionLabel = outgoing ? "to" : "from";
-                String counterpartyId = String.valueOf(outgoing ? tx.destNO() : tx.orgNO());
-                String time = tx.timestamp().atZoneSameInstant(displayZone).format(timeFmt);
+                TransactionType txType = tx.type();
+                String typeLabel = txType != null ? txType.name() : "UNKNOWN";
+                boolean isDeposit = "DEPOSIT".equalsIgnoreCase(typeLabel);
+                boolean isWithdrawal = "WITHDRAWAL".equalsIgnoreCase(typeLabel);
+                boolean outgoing = isWithdrawal || (!isDeposit && tx.orgNO() == account.accNo());
 
-                String sign = amount.signum() > 0 ? "+" : "";
-                String summary = String.format("%s | %s%s", time, sign, amount.toPlainString());
+                BigDecimal rawAmount = tx.amount() != null ? tx.amount().abs() : BigDecimal.ZERO;
+                BigDecimal signedAmount = outgoing ? rawAmount.negate() : rawAmount;
+                String sign = signedAmount.signum() > 0 ? "+" : "";
+                String formattedAmount = sign + signedAmount.toPlainString();
+
+                BigDecimal resultingBalance = outgoing
+                        ? (tx.oBal() != null ? tx.oBal() : tx.dBal())
+                        : (tx.dBal() != null ? tx.dBal() : tx.oBal());
+                String balanceText = resultingBalance != null ? resultingBalance.toPlainString() : "N/A";
+
+                String time = tx.timestamp().atZoneSameInstant(displayZone).format(timeFmt);
+                String summary = String.format("%s | %s | %s", time, typeLabel, formattedAmount);
 
                 TreeNode<String> txNode = TreeNode.of(summary);
-                txNode.add(TreeNode.of(directionLabel, counterpartyId).leaf());
-                txNode.add(TreeNode.of("amount", amount.toPlainString()).leaf());
+                txNode.add(TreeNode.of("type", typeLabel).leaf());
+                txNode.add(TreeNode.of("amount", formattedAmount).leaf());
+                txNode.add(TreeNode.of("balance", balanceText).leaf());
+
+                long counterpartyNo = outgoing ? tx.destNO() : tx.orgNO();
+                if (counterpartyNo > 0 && counterpartyNo != account.accNo()) {
+                    String directionLabel = outgoing ? "to" : "from";
+                    txNode.add(
+                        TreeNode.of(
+                            directionLabel,
+                            String.format("...%04d", counterpartyNo)
+                        ).leaf()
+                    );
+                }
 
                 dateNode.add(txNode);
             }

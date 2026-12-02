@@ -57,21 +57,27 @@ public class TransactionDAOTest {
     private final ZoneOffset systemZoneOffset =
         ZoneId.systemDefault().getRules().getOffset(Instant.now());
 
+    // needs to be fixed
     Transaction mockTx0 =
-        new Transaction(
-            0,
-            10,
-            20,
-            new BigDecimal(100.50),
-            TransactionType.TRANSFER,
-            OffsetDateTime.of(2026, 1, 15, 10, 30, 0, 0, systemZoneOffset)
-        );
-
+    new Transaction(
+        0,
+        10,
+        20,
+        new BigDecimal(100.50),
+        new BigDecimal(100.50),
+        new BigDecimal(100.50),
+        TransactionType.TRANSFER,
+        OffsetDateTime.of(2026, 1, 15, 10, 30, 0, 0, systemZoneOffset)
+    );
+    
+    // needs to be fixed
     Transaction mockTx1 =
         new Transaction(
             1,
             11,
             21,
+            new BigDecimal(250.75),
+            new BigDecimal(250.75),
             new BigDecimal(250.75),
             TransactionType.WITHDRAWAL,
             OffsetDateTime.of(2026, 2, 20, 14, 45, 0, 0, systemZoneOffset)

@@ -61,7 +61,7 @@ public class TransactionService {
         }
 
         boolean txStatus = transactionDao.insert(
-            new Transaction(-1, originAcc.accNo(), destAcc.accNo(), amount, type, OffsetDateTime.now())
+            new Transaction(-1, originAcc.accNo(), destAcc.accNo(), amount, originAcc.balance(), destAcc.balance(), type, OffsetDateTime.now())
         );
 
         if (txStatus) {

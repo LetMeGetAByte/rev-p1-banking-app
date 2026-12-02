@@ -52,6 +52,8 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
                 rs.getLong("orgno"),
                 rs.getLong("destno"),
                 rs.getBigDecimal("amount"),
+                rs.getBigDecimal("obal"),
+                rs.getBigDecimal("dbal"),
                 TransactionType.valueOf(rs.getString("type")),
                 rs.getTimestamp("timestamp").toLocalDateTime().atOffset(systemZoneOffset)
             );
@@ -190,13 +192,15 @@ public class TransactionDAO implements DataAccessObject<Transaction> {
         try (Connection conn = dataSource.getConnection()) {
             conn.setAutoCommit(false);
             PreparedStatement st = conn.prepareStatement(
-                "INSERT INTO transactions (orgno, destno, amount, type) " +
-                "VALUES (?, ?, ?, ?)"
+                "INSERT INTO transactions (orgno, destno, amount, obal, dbal, type) " +
+                "VALUES (?, ?, ?, ?, ?, ?)"
             );
             st.setLong(1, transaction.orgNO());
             st.setLong(2, transaction.destNO());
             st.setBigDecimal(3, transaction.amount());
-            st.setString(4, transaction.type().toString());
+            st.setBigDecimal(4, transaction.oBal());
+            st.setBigDecimal(5, transaction.dBal());
+            st.setString(6, transaction.type().toString());
             st.executeUpdate();
             conn.commit();
         } catch (NullPointerException | SQLException e) {
