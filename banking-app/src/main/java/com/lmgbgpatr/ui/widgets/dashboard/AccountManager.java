@@ -93,7 +93,7 @@ public class AccountManager extends Renderable {
                 return EventResult.UNHANDLED;
             }
 
-            if (sel == createRowIndex) {
+            if (sel == createRowIndex + (createEnabled ? 0 : 1)) {
                 ctx.pushView(ViewState.Creation);
             } else {
                 Account selected = rowAccounts.get(sel);
@@ -182,11 +182,14 @@ public class AccountManager extends Renderable {
 
             accountsList =
                 list(labels)
-                    .add("[+] Create Account")
                     .id(ACCOUNT_MANAGER_ID)
                     .focusable()
                     .highlightColor(Color.CYAN)
                     .autoScroll();
+            
+            if (createEnabled) {
+                accountsList.add("[+] Create Account");
+            }
         }
 
         return panel(
