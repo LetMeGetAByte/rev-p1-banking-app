@@ -25,14 +25,14 @@ import dev.tamboui.widgets.input.TextInputState;
 
 public class TransferView extends Renderable {
 
-    private static TextInputState destIDState = new TextInputState();
-    private static TextInputState amountState = new TextInputState();
-
     private static final String DESTID_INPUT_ID = "destid-input";
     private static final String AMOUNT_INPUT_ID = "amount-input";
-
     private static final String BOTTOM_TEXT = "[enter] send / [esc] cancel";
+    
     private static final Integer BOTTOM_TEXT_WIDTH = (int) (CharWidth.of(BOTTOM_TEXT) * 1.25);
+
+    private static TextInputState destIDState = new TextInputState();
+    private static TextInputState amountState = new TextInputState();
 
     private static void transfer() {
         int accountID = ctx.state().get("selectedAccount", Integer.class);

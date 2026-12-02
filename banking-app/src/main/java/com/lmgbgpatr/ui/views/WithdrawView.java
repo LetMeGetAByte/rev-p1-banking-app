@@ -22,12 +22,13 @@ import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.input.TextInputState;
 
 public class WithdrawView extends Renderable {
-
-    private static TextInputState amountState = new TextInputState();
+    
     private static final String AMOUNT_INPUT_ID = "amount-input";
-
     private static final String BOTTOM_TEXT = "[enter] withdraw / [esc] cancel";
+    
     private static final Integer BOTTOM_TEXT_WIDTH = (int) (CharWidth.of(BOTTOM_TEXT) * 1.25);
+
+    private static final TextInputState amountState = new TextInputState();
 
     private static void withdraw() {
         int accountID = ctx.state().get("selectedAccount", Integer.class);

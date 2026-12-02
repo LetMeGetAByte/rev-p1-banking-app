@@ -8,23 +8,39 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.lmgbgpatr.model.Account;
+import com.lmgbgpatr.model.User;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.ViewState;
 
 import dev.tamboui.style.Color;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.ListElement;
+import dev.tamboui.toolkit.elements.Panel;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.event.KeyEvent;
 
 public class AccountManager extends Renderable {
 
+    private static final String ACCOUNT_MANAGER_ID = "account-manager-widget";
+
     private static List<Account> accounts = List.of();
     private static List<Account> rowAccounts = List.of();
     private static ListElement<?> accountsList;
 
+    private static ViewState parentView = ViewState.Dashboard;
+    private static boolean createEnabled = true;
     private static int createRowIndex = -1;
     private static long lastCacheVersion = -1;
+
+    private static int width;
+
+    public static int getWidth() {
+        return width;
+    }
+
+    public static void setWidth(int width) {
+        AccountManager.width = width;
+    }
 
     private static String obfuscateAccNo(long accNo) {
         long lastFour = Math.abs(accNo % 10000);
@@ -61,25 +77,28 @@ public class AccountManager extends Renderable {
         }
     }
 
-    private static void storeSelectedAccount(Account selected) {
-        ctx.state().put("selectedAccount", Integer.class, selected.id());
-    }
+    private static EventResult handleKey(KeyEvent event) {
+        if (!ctx.peekView().equals(parentView)) return EventResult.UNHANDLED;
 
-    public static EventResult handleKey(KeyEvent event) {
-        if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
+        if (event.isCancel() && parentView.equals(ViewState.Service)) {
+            reset();
+            ctx.popView();
+            return EventResult.HANDLED;
+        }
 
         if (event.isConfirm()) {
             int sel = accountsList.selected();
+
             if (sel < 0 || sel >= rowAccounts.size()) {
                 return EventResult.UNHANDLED;
             }
 
-            if (sel == createRowIndex) {
+            if (sel == createRowIndex + (createEnabled ? 0 : 1)) {
                 ctx.pushView(ViewState.Creation);
             } else {
                 Account selected = rowAccounts.get(sel);
                 if (selected != null) {
-                    storeSelectedAccount(selected);
+                    ctx.setSelectedAccountID(selected.id());
                     ctx.pushView(ViewState.Account);
                 }
             }
@@ -89,10 +108,36 @@ public class AccountManager extends Renderable {
         return EventResult.UNHANDLED;
     }
 
+    public static void setParentView(ViewState state) {
+        parentView = state;
+    }
+
+    public static void disableCreate() {
+        createEnabled = false;
+    }
+
+    public static void reset() {
+        parentView = ViewState.Dashboard;
+        createEnabled = true;
+        accounts = List.of();
+        rowAccounts = List.of();
+        accountsList = null;
+    }
+
     public static Element render() {
+        int userID = ctx.getSelectedUserID();
+        ctx.registerID(parentView, ACCOUNT_MANAGER_ID);
+
         if (accountsList == null || lastCacheVersion != ctx.cache().version()) {
             lastCacheVersion = ctx.cache().version();
-            accounts = ctx.cache().getAccounts();
+            accounts =
+                ctx
+                    .cache()
+                    .getAccounts()
+                    .stream()
+                    .filter( acc ->
+                        userID == -1 ? true : acc.custID() == userID
+                    ).toList();
 
             List<Account> checkingAccounts = accounts.stream()
                     .filter(acc -> acc.type() != null && acc.type().name().equalsIgnoreCase("CHECKING"))
@@ -111,8 +156,14 @@ public class AccountManager extends Renderable {
             List<String> labels = new ArrayList<>();
             List<Account> mapped = new ArrayList<>();
 
-            appendSection("Checking", checkingAccounts, labels, mapped);
-            appendSection("Savings", savingAccounts, labels, mapped);
+            if (!checkingAccounts.isEmpty()) {
+                appendSection("Checking", checkingAccounts, labels, mapped);
+            }
+
+            if (!savingAccounts.isEmpty()) {
+                appendSection("Savings", savingAccounts, labels, mapped);
+            }
+
             if (!otherAccounts.isEmpty()) {
                 appendSection("Other", otherAccounts, labels, mapped);
             }
@@ -121,16 +172,29 @@ public class AccountManager extends Renderable {
             mapped.add(null);
             rowAccounts = mapped;
 
+            int contentWidth = labels.stream()
+                    .mapToInt(String::length)
+                    .max()
+                    .orElse("[+] Create Account".length()) + 4;
+            if (width <= 0) {
+                width = contentWidth;
+            }
+
             accountsList =
                 list(labels)
-                    .add("[+] Create Account")
+                    .id(ACCOUNT_MANAGER_ID)
+                    .focusable()
                     .highlightColor(Color.CYAN)
                     .autoScroll();
+            
+            if (createEnabled) {
+                accountsList.add("[+] Create Account");
+            }
         }
 
-        return panel("Account Manager",
+        return panel(
+            "Account Manager",
             accountsList.onKeyEvent(AccountManager::handleKey)
-        )
-        .fill();
+        ).fill();
     }
 }

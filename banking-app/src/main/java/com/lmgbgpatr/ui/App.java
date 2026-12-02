@@ -41,6 +41,9 @@ public class App extends ToolkitApp implements AppContext {
         state.put("title", String.class, title);
         state.put("needsRefresh", Boolean.class, true);
 
+        setSelectedAccountID(-1);
+        setSelectedUserID(-1);
+
         Renderable.setApp(this);
     }
 
@@ -70,6 +73,22 @@ public class App extends ToolkitApp implements AppContext {
 
     public QueryCache cache() {
         return cache;
+    }
+
+    public void setSelectedAccountID(int id) {
+        state.put("selectedAccount", Integer.class, id);
+    }
+    
+    public int getSelectedAccountID() {
+        return state.get("selectedAccount", Integer.class);
+    }
+
+    public void setSelectedUserID(int id) {
+        state.put("selectedUser", Integer.class, id);
+    }
+    
+    public int getSelectedUserID() {
+        return state.get("selectedUser", Integer.class);
     }
 
     public void postNotify(NotifyState state) {
