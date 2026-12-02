@@ -16,16 +16,22 @@ import com.lmgbgpatr.model.User;
 
 public class QueryService {
 
-    private static final UserDAO userDao = new UserDAO();
-    private static final AccountDAO accountDao = new AccountDAO();
-    private static final TransactionDAO transactionDao = new TransactionDAO();
-    private static final LogDAO logDao = new LogDAO();
-    private static final NoteDAO noteDao = new NoteDAO();
+    private static final QueryService INSTANCE = new QueryService(
+            new UserDAO(), new AccountDAO(), new TransactionDAO(), SessionContext.instance());
 
-    private static final SessionContext state = SessionContext.instance();
-    private static final QueryService INSTANCE = new QueryService();
+    private final UserDAO userDao;
+    private final AccountDAO accountDao;
+    private final TransactionDAO transactionDao;
+    private final SessionContext state;
 
-    private QueryService() {}
+    /** Package-private so tests can inject mocks. */
+    public QueryService(UserDAO userDao, AccountDAO accountDao,
+                 TransactionDAO transactionDao, SessionContext state) {
+        this.userDao = userDao;
+        this.accountDao = accountDao;
+        this.transactionDao = transactionDao;
+        this.state = state;
+    }
 
     private static Transaction censorTransaction(Transaction tx, long accNO) {
         if (tx.orgNO() == accNO) {
