@@ -48,8 +48,17 @@ public class AccountView extends Renderable {
         options.onKeyEvent(event -> {
             if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
 
+            if (event.isCancel()) {
+                ctx.popView();
+                return EventResult.HANDLED;
+            }
+
+            if (event.isKey(KeyCode.F1)) {
+                ctx.focus(TREE_ID);
+                return EventResult.HANDLED;
+            }
+
             if (event.isConfirm()) {
-                treeFocused = false;
                 int sel = options.selected();
                 switch (sel) {
                     case 0: ctx.pushView(ViewState.Deposit); break;
@@ -65,15 +74,26 @@ public class AccountView extends Renderable {
         });
     }
 
+    private static EventResult handleTreeKey(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
+
+        if (event.isCancel()) {
+            ctx.popView();
+        } else if (event.isKey(KeyCode.F1)) {
+            ctx.focus(OPTIONS_ID);
+        } else {
+            return EventResult.UNHANDLED;
+        }
+        return EventResult.HANDLED;
+    }
+
     public static EventResult handleKey(KeyEvent event) {
         if (!ctx.peekView().equals(ViewState.Account)) return EventResult.UNHANDLED;
 
         if (event.isCancel()) {
-            treeFocused = false;
             ctx.popView();
         } else if (event.isKey(KeyCode.F1)) {
-            treeFocused = !treeFocused;
-            ctx.focus(treeFocused ? TREE_ID : OPTIONS_ID);
+            ctx.focus(TREE_ID);
         } else {
             return EventResult.UNHANDLED;
         }
@@ -86,7 +106,7 @@ public class AccountView extends Renderable {
         return dialog(
             "Account",
             AccountDetails.render(),
-            TxViewer.render(),
+            TxViewer.render(AccountView::handleTreeKey),
 
             options.length(5)
         )

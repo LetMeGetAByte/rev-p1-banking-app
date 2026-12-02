@@ -13,6 +13,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -27,6 +28,8 @@ import dev.tamboui.style.Color;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.TreeElement;
+import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyEvent;
 import dev.tamboui.widgets.tree.TreeNode;
 
 public class TxViewer extends Renderable {
@@ -110,7 +113,11 @@ public class TxViewer extends Renderable {
                     txNode.add(
                         TreeNode.of(
                             directionLabel,
-                            String.format("...%04d", counterpartyNo)
+                            String.format(
+                                "%s%04d",
+                                ctx.authService().isEmployee() ? "" : "...",
+                                counterpartyNo
+                            )
                         ).leaf()
                     );
                 }
@@ -201,10 +208,18 @@ public class TxViewer extends Renderable {
     }
 
     public static Element render() {
+        return render(null);
+    }
+
+    public static Element render(Function<KeyEvent, EventResult> onKey) {
         syncIfNeeded();
 
         int visibleRows = Math.max(1, Math.min(countVisibleRows(rootNodes), MAX_VISIBLE_ROWS));
         int panelHeight = visibleRows + 2;
+
+        if (onKey != null) {
+            txTree.onKeyEvent(onKey::apply);
+        }
 
         return panel(
             "Transactions",
