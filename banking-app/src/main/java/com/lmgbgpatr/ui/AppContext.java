@@ -17,6 +17,10 @@ public interface AppContext {
     AccountService accountService();
     QueryService queryService();
     QueryCache cache();
+    void setSelectedAccountID(int id);
+    int getSelectedAccountID();
+    void setSelectedUserID(int id);
+    int getSelectedUserID();
     void postNotify(NotifyState state);
     void registerID(ViewState state, String id);
     void focus(String id);

@@ -10,10 +10,7 @@ import static com.lmgbgpatr.ui.widgets.toolkit.Toolkit.toggle;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -49,9 +46,9 @@ public class UserManager extends Renderable {
     private static final ToggleState showEmployeesState = new ToggleState(false);
 
     private static List<User> users = List.of();
-    private static List<TreeNode<String>> rootNodes = List.of();
+    private static List<TreeNode<User>> rootNodes = List.of();
     private static TreeElement<ToggleElement> filterTree;
-    private static TreeElement<String> userTree;
+    private static TreeElement<User> userTree;
     private static long lastCacheVersion = -1;
 
     private static TreeElement<ToggleElement> regenFilterTree() {
@@ -91,69 +88,44 @@ public class UserManager extends Renderable {
         return tree;
     }
 
-    private static TreeElement<String> regenUserTree() {
+    private static TreeElement<User> regenUserTree() {
         logger.info("Regenerating user tree");
-        List<TreeNode<String>> roots = new ArrayList<>();
+        List<TreeNode<User>> roots = new ArrayList<>();
 
-        TreeElement<String> tree = tree();
+        TreeElement<User> tree = tree();
         tree.id(USER_TREE_ID)
             .focusable()
             .highlightColor(Color.CYAN)
             .scrollbar()
-            .nodeRenderer(node -> node.data() != null
-                ? text(node.label() + ": " + node.data())
-                : text(node.label()));
+            .nodeRenderer(node -> text(node.label()));
 
         if (users == null || users.isEmpty()) {
             rootNodes = roots;
             return tree;
         }
 
-        Map<UserLevel, List<User>> usersByLevel = users.stream()
-                .sorted(Comparator.comparing(User::level).reversed())
-                .collect(Collectors.groupingBy(
-                        user -> user.level(),
-                        LinkedHashMap::new,
-                        Collectors.toList()
-                ));
-
-        usersByLevel.forEach((level, usersAtLevel) -> {
-            switch (level) {
-                case UserLevel.CUSTOMER -> {
-                    if (!showCustomersState.isOn()) return;
-                }
-                case UserLevel.EMPLOYEE -> {
-                    if (!showEmployeesState.isOn()) return;
-                }
-                case UserLevel.UNAUTHORIZED -> {
-                    return;
-                }
-            }
-
-            TreeNode<String> levelNode = TreeNode.of(level.toString());
-
-            for (User user : usersAtLevel) {
+        users.stream()
+            .sorted(Comparator.comparing(User::level).reversed())
+            .filter(user -> switch (user.level()) {
+                case UserLevel.CUSTOMER -> showCustomersState.isOn();
+                case UserLevel.EMPLOYEE -> showEmployeesState.isOn();
+                case UserLevel.UNAUTHORIZED -> false;
+            })
+            .forEach(user -> {
                 String id = String.valueOf(user.id());
-                String username = user.username();
-                String fname = user.fname();
-                String lname = user.lname();
+                String summary = String.format("%s | %s", user.username(), user.level().toString());
 
-                String summary = String.format("%s | %s", id, username);
+                TreeNode<User> userNode = TreeNode.of(summary, user);
+                userNode.add(TreeNode.of("ID: " + id, user).leaf());
+                userNode.add(TreeNode.of("Username: " + user.username(), user).leaf());
+                userNode.add(TreeNode.of("First Name: " + user.fname(), user).leaf());
+                userNode.add(TreeNode.of("Last Name: " + user.lname(), user).leaf());
+                userNode.add(TreeNode.of("Level: " + user.level(), user).leaf());
+                userNode.add(TreeNode.of("[OPEN SERVICE MENU]", user).leaf());
 
-                TreeNode<String> userNode = TreeNode.of(summary);
-                userNode.add(TreeNode.of("ID", id).leaf());
-                userNode.add(TreeNode.of("Username", username).leaf());
-                userNode.add(TreeNode.of("First Name", fname).leaf());
-                userNode.add(TreeNode.of("Last Name", lname).leaf());
-                userNode.add(TreeNode.of("Level", level.toString()).leaf());
-                userNode.add(TreeNode.of(">", "[Open Service Menu]").leaf());
-
-                levelNode.add(userNode);
-            }
-
-            roots.add(levelNode.expanded());
-            tree.add(levelNode);
-        });
+                roots.add(userNode);
+                tree.add(userNode);
+            });
 
         rootNodes = roots;
         return tree;
@@ -179,7 +151,9 @@ public class UserManager extends Renderable {
         }
     }
 
-    private static EventResult handleKeyFilterTree(KeyEvent event ) {
+    private static EventResult handleKeyFilterTree(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
+
         if (event.isRight() && filterTree.selectedNode().isLeaf()) {
             String toggleLabel = filterTree.selectedNode().label();
             switch (toggleLabel) {
@@ -194,11 +168,16 @@ public class UserManager extends Renderable {
         return EventResult.UNHANDLED;
     }
 
-    private static EventResult handleKeyUserTree(KeyEvent event ) {
+    private static EventResult handleKeyUserTree(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
+
         if (event.isRight() && userTree.selectedNode().isLeaf()) {
             String toggleLabel = userTree.selectedNode().label();
             switch (toggleLabel) {
-                case ">" -> ctx.pushView(ViewState.Service);
+                case "[OPEN SERVICE MENU]" -> {
+                    ctx.setSelectedUserID(userTree.selectedNode().data().id());
+                    ctx.pushView(ViewState.Service);
+                }
                 default -> { return EventResult.UNHANDLED; }
             }
             refreshUserData();
@@ -237,6 +216,7 @@ public class UserManager extends Renderable {
     }
 
     public static Element render() {
+        ctx.registerID(ViewState.Dashboard, USER_TREE_ID);
         syncIfNeeded();
 
         return panel(

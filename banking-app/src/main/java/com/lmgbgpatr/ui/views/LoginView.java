@@ -80,9 +80,7 @@ public final class LoginView extends Renderable {
         if (!ctx.peekView().equals(ViewState.Login)) return EventResult.UNHANDLED;
         
         if (event.code() == KeyCode.F1) {
-            tabsState.select(0);
-        } else if (event.code() == KeyCode.F2) {
-            tabsState.select(1);
+            tabsState.select(Integer.valueOf(0).equals(tabsState.selected()) ? 1 : 0);
         } else if (event.isConfirm()) {
             callService();
         } else if (event.isCancel()) {

@@ -55,7 +55,7 @@ public class AccountDetails extends Renderable {
         return "$" + balance.setScale(2, RoundingMode.HALF_UP).toPlainString();
     }
 
-    public static int getMinWidth() {
+    public static int getWidth() {
         String typeString = formatAccountType(account.type());
         String accNoString = String.valueOf(account.accNo());
         String balanceString = formatBalance(account.balance());
@@ -72,7 +72,7 @@ public class AccountDetails extends Renderable {
             )
         ) * 1.75);
 
-        return Math.max(TxViewer.preferredWidth() + 4, maxDetailWidth);
+        return maxDetailWidth;
     }
 
     public static Element render() {
