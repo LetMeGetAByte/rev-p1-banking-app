@@ -45,12 +45,18 @@ public class QueryService {
         this.state = state;
     }
 
-    private static Transaction censorTransaction(Transaction tx, long accNO) {
-        logger.info("Censoring tx {} for accNo: {}", tx, accNO);
-        if (tx.orgNO() == accNO) {
-            return tx.withDestNO(tx.destNO() % 10000);
+    private static Transaction censorTransaction(Transaction tx, Set<Long> ownedAccNos) {
+        logger.info("Censoring tx {} for owned accounts: {}", tx, ownedAccNos);
+        boolean hideDest = !ownedAccNos.contains(tx.destNO());
+        boolean hideOrg = !ownedAccNos.contains(tx.orgNO());
+        Transaction result = tx;
+        if (hideDest) {
+            result = result.withDestNO(tx.destNO() % 10000);
         }
-        return tx.withOrgNO(tx.orgNO() % 10000);
+        if (hideOrg) {
+            result = result.withOrgNO(tx.orgNO() % 10000);
+        }
+        return result;
     }
 
     public static QueryService instance() {
@@ -89,11 +95,22 @@ public class QueryService {
             return transactionDao.getAll();
         }
 
+        if (accounts == null || accounts.isEmpty()) {
+            return List.of();
+        }
+
+        Set<Long> ownedAccNos = accounts.stream()
+                .map(Account::accNo)
+                .collect(Collectors.toSet());
+
         return transactionDao.getByAccountNOs(
             accounts.stream()
                     .map(Account::accNo)
                     .toArray(Long[]::new)
-        ).stream().map(tx -> censorTransaction(tx, accounts.getFirst().accNo())).toList();
+        ).stream()
+            .distinct()
+            .map(tx -> censorTransaction(tx, ownedAccNos))
+            .toList();
     }
 
     public List<Log> getLogs() {

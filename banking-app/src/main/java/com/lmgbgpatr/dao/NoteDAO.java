@@ -29,18 +29,48 @@ public class NoteDAO implements DataAccessObject<Note> {
 
     String uri = dotenv.get("MONGOURL");
 
+    private static int readInt(Document doc, String primaryKey, String fallbackKey, int defaultVal) {
+        Object val = doc.get(primaryKey);
+        if (val == null && fallbackKey != null) {
+            val = doc.get(fallbackKey);
+        }
+        return val instanceof Number n ? n.intValue() : defaultVal;
+    }
+
+    private static String[] readTags(Document doc) {
+        Object raw = doc.get("tags");
+        if (raw instanceof List<?> list) {
+            return list.stream()
+                .filter(e -> e != null)
+                .map(Object::toString)
+                .toArray(String[]::new);
+        }
+        if (raw instanceof String[] arr) {
+            return arr;
+        }
+        return new String[0];
+    }
+
     @Override
     public Note pack(Object o) {
         logger.info("Packing object: {}", o);
+        if (o == null) {
+            return null;
+        }
         Document noteDocument = (Document) o;
+        Object rawId = noteDocument.get("_id");
+        int id = rawId instanceof Number n ? n.intValue() : (rawId != null ? rawId.hashCode() : -1);
+        Date tsDate = noteDocument.getDate("timestamp");
+        OffsetDateTime ts = tsDate != null ? tsDate.toInstant().atOffset(ZoneOffset.UTC) : null;
+
         return new Note(
-            noteDocument.getInteger("_id"),
-            noteDocument.getInteger("accountID"),
-            noteDocument.getInteger("employeeID"),
+            id,
+            readInt(noteDocument, "accountId", "accountID", -1),
+            readInt(noteDocument, "employeeId", "employeeID", -1),
             noteDocument.getString("text"),
-            noteDocument.get("tags", String[].class),
-            noteDocument.getDate("timestamp").toInstant().atOffset( ZoneOffset.UTC ),
-            noteDocument.getInteger("transactionID")
+            readTags(noteDocument),
+            ts,
+            readInt(noteDocument, "transactionID", "transactionId", -1)
         );
     }
 
@@ -102,7 +132,10 @@ public class NoteDAO implements DataAccessObject<Note> {
             MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
 
             for (Document doc : collection.find()) {
-                noteList.add(pack(doc));
+                Note packed = pack(doc);
+                if (packed != null) {
+                    noteList.add(packed);
+                }
             }
             return noteList;
             
@@ -120,11 +153,13 @@ public class NoteDAO implements DataAccessObject<Note> {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
             MongoCollection<Document> collection = database.getCollection("AccountNotesBanking");
 
+            List<String> tagList = note.tags() != null ? java.util.Arrays.asList(note.tags()) : List.of();
+
             Document doc = new Document()
             .append("accountId", note.accountID())
             .append("employeeId", note.employeeID())
             .append("text", note.text())
-            .append("tags", note.tags())
+            .append("tags", tagList)
             .append("timestamp", Date.from(note.timestamp().toInstant()))
             .append("transactionID", note.transactionID());
 

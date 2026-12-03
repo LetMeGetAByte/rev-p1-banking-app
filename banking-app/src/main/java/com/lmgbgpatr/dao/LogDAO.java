@@ -38,13 +38,22 @@ public class LogDAO implements DataAccessObject<Log> {
     @Override
     public Log pack(Object o) {
         logger.info("Packing object: {}", o);
+        if (o == null) {
+            return null;
+        }
         Document logDocument = (Document) o;
+        Object rawId = logDocument.get("_id");
+        int id = rawId instanceof Number n ? n.intValue() : (rawId != null ? rawId.hashCode() : -1);
+        Object empId = logDocument.get("employeeId");
+        Object affId = logDocument.get("affectedId");
+        Date tsDate = logDocument.getDate("timestamp");
+
         return new Log(
-            logDocument.getInteger("_id"),
-            logDocument.getInteger("employeeId"),
+            id,
+            empId instanceof Number n ? n.intValue() : -1,
             logDocument.getString("actionType"),
-            logDocument.getInteger("affectedId"),
-            logDocument.getDate("timestamp").toInstant().atOffset( ZoneOffset.UTC ),
+            affId instanceof Number n ? n.intValue() : -1,
+            tsDate != null ? tsDate.toInstant().atOffset(ZoneOffset.UTC) : null,
             logDocument.getString("details")
         );
     }

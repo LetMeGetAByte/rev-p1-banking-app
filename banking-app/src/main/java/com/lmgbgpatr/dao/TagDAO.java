@@ -34,9 +34,14 @@ public class TagDAO implements DataAccessObject<Tag> {
 
     public Tag pack(Object o) {
         logger.info("Packing object: {}", o);
+        if (o == null) {
+            return null;
+        }
         Document tagDocument = (Document) o;
+        Object rawId = tagDocument.get("_id");
+        int id = rawId instanceof Number n ? n.intValue() : (rawId != null ? rawId.hashCode() : -1);
         return new Tag(
-            tagDocument.getInteger("_id"),
+            id,
             tagDocument.getString("tag")
         );
     }
@@ -67,7 +72,10 @@ public class TagDAO implements DataAccessObject<Tag> {
             MongoCollection<Document> collection = database.getCollection("TagCollection");
 
             for (Document doc : collection.find()) {
-                tagList.add(pack(doc));
+                Tag packed = pack(doc);
+                if (packed != null) {
+                    tagList.add(packed);
+                }
             }
             return tagList;
             
@@ -125,11 +133,14 @@ public class TagDAO implements DataAccessObject<Tag> {
             MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
             MongoCollection<Document> collection = database.getCollection("TagCollection");
 
-            String regex = String.format("%s.*^", part);
+            String regex = "^" + java.util.regex.Pattern.quote(part != null ? part : "") + ".*";
             Bson caseInsensitive = Filters.regex("tag", regex, "i");
             
             for (Document doc : collection.find(caseInsensitive)) {
-                tagList.add(pack(doc));
+                Tag packed = pack(doc);
+                if (packed != null) {
+                    tagList.add(packed);
+                }
             }
             return tagList;
             
