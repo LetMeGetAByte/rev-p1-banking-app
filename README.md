@@ -315,7 +315,7 @@ POSTGRES_USER=your_postgres_username
 POSTGRES_PASSWORD=your_postgres_password
 POSTGRES_DB=your_postgres_database
 
-MONGOURL=***REMOVED***
+MONGOURL=mongodb+srv://your_mongo_user:your_mongo_password@your-cluster.mongodb.net/
 ```
 
 > **Note on `MONGOURL`**: Do **not** include `<` or `>` angle brackets around your password, and URL-encode any special characters in the password.
