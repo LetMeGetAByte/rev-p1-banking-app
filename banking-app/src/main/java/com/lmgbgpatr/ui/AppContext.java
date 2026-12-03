@@ -28,6 +28,7 @@ public interface AppContext {
     void postNotify(NotifyState state);
     void registerID(ViewState state, String id);
     void focus(String id);
+    void focusTop();
     boolean isFocused(String id);
     ViewState peekView();
     void pushView(ViewState state);

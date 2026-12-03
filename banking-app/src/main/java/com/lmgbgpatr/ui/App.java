@@ -16,6 +16,9 @@ import com.lmgbgpatr.ui.states.ViewStack;
 import com.lmgbgpatr.ui.states.ViewState;
 import dev.tamboui.toolkit.app.ToolkitApp;
 import dev.tamboui.toolkit.element.Element;
+import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyCode;
+import dev.tamboui.tui.event.KeyEvent;
 
 public class App extends ToolkitApp implements AppContext {
     
@@ -105,6 +108,10 @@ public class App extends ToolkitApp implements AppContext {
         viewStack.focus(id);
     }
 
+    public void focusTop() {
+        viewStack.focusTop();
+    }
+
     public boolean isFocused(String id) {
         return viewStack != null && viewStack.isFocused(id);
     }
@@ -123,6 +130,18 @@ public class App extends ToolkitApp implements AppContext {
 
     public void clearView() {
         viewStack.clear();
+    }
+
+    @Override
+    protected void onStart() {
+        viewStack = new ViewStack(runner());
+        runner().eventRouter().addGlobalHandler(event -> {
+            if (event instanceof KeyEvent keyEvent && keyEvent.isKey(KeyCode.F3)) {
+                viewStack.focusTop();
+                return EventResult.HANDLED;
+            }
+            return EventResult.UNHANDLED;
+        });
     }
 
     private void pollNotify() {
@@ -159,10 +178,6 @@ public class App extends ToolkitApp implements AppContext {
 
     @Override
     protected Element render() {
-        if (viewStack == null) {
-            viewStack = new ViewStack(runner());
-        }
-
         pollLoginState();
         pollNotify();
 

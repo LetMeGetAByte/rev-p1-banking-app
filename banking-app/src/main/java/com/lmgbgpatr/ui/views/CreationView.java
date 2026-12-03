@@ -52,6 +52,10 @@ public class CreationView extends Renderable {
     }
 
     public static EventResult handleKey(KeyEvent event) {
+        if (event.isKey(KeyCode.F3)) {
+            ctx.focusTop();
+            return EventResult.HANDLED;
+        }
         if (!ctx.peekView().equals(ViewState.Creation)) return EventResult.UNHANDLED;
 
         if (event.code() == KeyCode.F1) {
@@ -84,6 +88,8 @@ public class CreationView extends Renderable {
                     .centered()
                     .dim()
             )
+            .id("creation-view")
+            .focusable()
             .width(Math.max(BOTTOM_TEXT_WIDTH, TAB_TITLES_WIDTH))
             .rounded()
             .onKeyEvent(CreationView::handleKey);

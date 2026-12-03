@@ -1,6 +1,5 @@
 package com.lmgbgpatr.ui.states;
 
-import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -21,7 +20,6 @@ public class ViewStack {
     private final Map<ViewState, String> registeredID = new HashMap<>();
     private final Set<ViewState> rendered = new HashSet<>();
     private final Deque<ViewState> views = new ArrayDeque<>();
-    private String pendingFocusId;
 
     public ViewStack(ToolkitRunner runner) {
         this.runner = runner;
@@ -47,7 +45,7 @@ public class ViewStack {
         return registeredID.getOrDefault(peek(), null);
     }
 
-    private void focusTop() {
+    public void focusTop() {
         String targetId = peekID();
         if (targetId == null) {
             return;
@@ -56,17 +54,8 @@ public class ViewStack {
         focus(targetId);
     }
 
-    private void flushPendingFocus() {
-        if (pendingFocusId != null) {
-            String targetId = pendingFocusId;
-            pendingFocusId = null;
-            runner.schedule(() -> focusManager.setFocus(targetId), Duration.ZERO);
-        }
-    }
-
     public void focus(String id) {
-        pendingFocusId = id;
-        runner.schedule(() -> focusManager.setFocus(id), Duration.ZERO);
+        runner.runOnRenderThread(() -> focusManager.setFocus(id));
     }
 
     public boolean isFocused(String id) {
@@ -128,7 +117,6 @@ public class ViewStack {
     }
 
     public Stream<ViewState> stream() {
-        flushPendingFocus();
         return views.reversed().stream();
     }
 
@@ -137,7 +125,6 @@ public class ViewStack {
     }
 
     public Iterator<ViewState> iterator() {
-        flushPendingFocus();
         return views.descendingIterator();
     }
 

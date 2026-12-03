@@ -12,6 +12,8 @@ import com.lmgbgpatr.ui.states.NotifyState;
 import dev.tamboui.style.Color;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
+import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyCode;
 
 public class CloseAccountView extends Renderable {
 
@@ -48,6 +50,13 @@ public class CloseAccountView extends Renderable {
         .borderColor(Color.RED)
         .fg(Color.RED)
         .width(Math.max(BOTTOM_TEXT_WIDTH, WARNING_TEXT_WIDTH))
+        .onKeyEvent(event -> {
+            if (event.isKey(KeyCode.F3)) {
+                ctx.focusTop();
+                return EventResult.HANDLED;
+            }
+            return EventResult.UNHANDLED;
+        })
         .onConfirm(CloseAccountView::close)
         .onCancel(ctx::popView);
     }
