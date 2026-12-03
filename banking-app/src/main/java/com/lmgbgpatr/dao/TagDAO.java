@@ -128,7 +128,7 @@ public class TagDAO implements DataAccessObject<Tag> {
             String regex = String.format("%s.*^", part);
             Bson caseInsensitive = Filters.regex("tag", regex, "i");
             
-            for (Document doc : collection.find(caseInsensitive).forEach(doc -> System.out.println(doc.toJson()))) {
+            for (Document doc : collection.find(caseInsensitive)) {
                 tagList.add(pack(doc));
             }
             return tagList;
