@@ -1,6 +1,7 @@
 package com.lmgbgpatr.service;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.NoteDAO;
@@ -41,5 +42,11 @@ public class NoteService {
         } else {
             return new ServiceResult("Account Notes", "Account Note failed to be created.", false);
         }
+    }
+
+    public List<Tag> findLikeTag(String tag) {
+        List<Tag> txStatus = tagDao.getByPart(tag);
+        return txStatus;
+        
     }
 }
