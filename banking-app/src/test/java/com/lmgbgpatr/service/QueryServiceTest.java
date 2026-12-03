@@ -262,6 +262,7 @@ class QueryServiceTest {
                 new java.math.BigDecimal("75.00"),
                 new java.math.BigDecimal("125.00"),
                 com.lmgbgpatr.dto.TransactionType.TRANSFER,
+                null,
                 java.time.OffsetDateTime.now()
             );
             // DAO returns the same row twice when querying both owned account numbers

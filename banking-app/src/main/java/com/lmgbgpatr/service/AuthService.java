@@ -204,4 +204,10 @@ public class AuthService {
 
         return new ServiceResult("Login", String.format("Welcome, %s!", username), true);
     }
+
+    public void logout() {
+        state.setUserData(null);
+        state.setID(-1);
+        state.setLevel(UserLevel.UNAUTHORIZED);
+    }
 }

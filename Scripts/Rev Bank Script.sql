@@ -104,6 +104,7 @@ create table if not exists transactions (
 	obal decimal(17, 2) default 0.0,
 	dbal decimal(17, 2) default 0.0,
 	type text default 'TRANSFER' check (type = 'TRANSFER' or type = 'DEPOSIT' or type = 'WITHDRAWAL'),
+	empid integer references users(id),
 	timestamp timestamptz default CURRENT_TIMESTAMP
 );
 

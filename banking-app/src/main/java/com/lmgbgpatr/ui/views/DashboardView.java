@@ -55,6 +55,15 @@ public class DashboardView extends Renderable {
         ).fill();
     }
     
+    private static void logout() {
+        ctx.authService().logout();
+        ctx.setSelectedAccountID(-1);
+        ctx.setSelectedUserID(-1);
+        AccountManager.reset();
+        ctx.cache().markStale();
+        activePane = 0;
+    }
+
     public static Element render() {
         return panel(
             ctx.authService().isEmployee()
@@ -65,7 +74,7 @@ public class DashboardView extends Renderable {
         .borderless()
         .onKeyEvent(event -> {
             if (event.isCancel() && ctx.peekView().equals(ViewState.Dashboard)) {
-                ctx.quit();
+                logout();
                 return EventResult.HANDLED;
             } else if (ctx.authService().isEmployee() && event.isKey(KeyCode.F2)) {
                 return handleEmployeePaneSwitch(event);

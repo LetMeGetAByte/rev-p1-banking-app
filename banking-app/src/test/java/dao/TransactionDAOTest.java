@@ -57,7 +57,6 @@ public class TransactionDAOTest {
     private final ZoneOffset systemZoneOffset =
         ZoneId.systemDefault().getRules().getOffset(Instant.now());
 
-    // needs to be fixed
     Transaction mockTx0 =
     new Transaction(
         0,
@@ -67,10 +66,10 @@ public class TransactionDAOTest {
         new BigDecimal(100.50),
         new BigDecimal(100.50),
         TransactionType.TRANSFER,
+        null,
         OffsetDateTime.of(2026, 1, 15, 10, 30, 0, 0, systemZoneOffset)
     );
     
-    // needs to be fixed
     Transaction mockTx1 =
         new Transaction(
             1,
@@ -80,6 +79,7 @@ public class TransactionDAOTest {
             new BigDecimal(250.75),
             new BigDecimal(250.75),
             TransactionType.WITHDRAWAL,
+            2,
             OffsetDateTime.of(2026, 2, 20, 14, 45, 0, 0, systemZoneOffset)
         );
 
@@ -107,6 +107,7 @@ public class TransactionDAOTest {
             when(mockRS.getBigDecimal("obal")).thenReturn(expected.oBal());
             when(mockRS.getBigDecimal("dbal")).thenReturn(expected.dBal());
             when(mockRS.getString("type")).thenReturn(expected.type().toString());
+            when(mockRS.getObject("empid", Integer.class)).thenReturn(expected.empID());
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
 
@@ -139,6 +140,7 @@ public class TransactionDAOTest {
             when(mockRS.getBigDecimal("obal")).thenReturn(expected.oBal());
             when(mockRS.getBigDecimal("dbal")).thenReturn(expected.dBal());
             when(mockRS.getString("type")).thenReturn(expected.type().toString());
+            when(mockRS.getObject("empid", Integer.class)).thenReturn(expected.empID());
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
 
@@ -181,6 +183,7 @@ public class TransactionDAOTest {
             when(mockRS.getBigDecimal("dbal")).thenReturn(mockTx0.dBal(), mockTx1.dBal());
             when(mockRS.getString("type"))
                 .thenReturn(mockTx0.type().toString(), mockTx1.type().toString());
+            when(mockRS.getObject("empid", Integer.class)).thenReturn(mockTx0.empID(), mockTx1.empID());
             when(mockRS.getTimestamp("timestamp")).thenReturn(
                 Timestamp.valueOf(mockTx0.timestamp().toLocalDateTime()),
                 Timestamp.valueOf(mockTx1.timestamp().toLocalDateTime())
@@ -223,8 +226,18 @@ public class TransactionDAOTest {
             verify(mockPstmt).setBigDecimal(4, mockTx0.oBal());
             verify(mockPstmt).setBigDecimal(5, mockTx0.dBal());
             verify(mockPstmt).setString(6, mockTx0.type().toString());
+            verify(mockPstmt).setNull(7, java.sql.Types.INTEGER);
             verify(mockPstmt, times(1)).executeUpdate();
             verify(mockConn, times(1)).setAutoCommit(false);
+            verify(mockConn, times(1)).commit();
+        }
+
+        @Test
+        void employeeInitiatedTransaction_insert_bindsEmpIdAndCommits() throws SQLException {
+            dao.insert(mockTx1);
+
+            verify(mockPstmt).setInt(7, mockTx1.empID());
+            verify(mockPstmt, times(1)).executeUpdate();
             verify(mockConn, times(1)).commit();
         }
 

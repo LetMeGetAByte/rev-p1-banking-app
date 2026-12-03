@@ -63,6 +63,10 @@ public final class LoginView extends Renderable {
         ServiceResult result;
         if (tabsState.selected() == 0) {
             result = ctx.authService().login(usernameState.text(), passwordState.text());
+            if (result.status()) {
+                usernameState.clear();
+                passwordState.clear();
+            }
         } else {
             result = ctx.authService().register(
                 usernameState.text(),

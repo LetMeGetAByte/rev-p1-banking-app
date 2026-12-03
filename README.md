@@ -128,6 +128,7 @@ The relational DDL script lives in [`Scripts/Rev Bank Script.sql`](Scripts/Rev%2
 ```mermaid
 erDiagram
     USERS ||--o{ ACCOUNTS : owns
+    USERS |o--o{ TRANSACTIONS : "initiates (empid)"
     ACCOUNTS ||--o{ TRANSACTIONS : "originates (orgno)"
     ACCOUNTS ||--o{ TRANSACTIONS : "receives (destno)"
 
@@ -157,6 +158,7 @@ erDiagram
         decimal obal "DECIMAL(17,2) origin resulting balance"
         decimal dbal "DECIMAL(17,2) destination resulting balance"
         text type "CHECK ('TRANSFER', 'DEPOSIT', 'WITHDRAWAL')"
+        integer empid FK "nullable REFERENCES users(id)"
         timestamptz timestamp "DEFAULT CURRENT_TIMESTAMP"
     }
 ```
@@ -380,7 +382,7 @@ mvn compile exec:exec -Dexec.executable=java -Dexec.args="-cp %classpath com.lmg
 |---|---|---|
 | Global / Dialogs | `Tab` / `Shift+Tab` | Move focus between inputs and controls |
 | Global / Dialogs | `Enter` | Submit form / confirm selection |
-| Global / Dialogs | `Esc` | Close current dialog (or quit from Dashboard / Login) |
+| Global / Dialogs | `Esc` | Close current dialog (log out from Dashboard, quit from Login) |
 | Login / Account Creation | `F1` | Switch tabs (`Login` / `Register`, `Checking` / `Saving`) |
 | Customer Profile | `F1` / `F2` | Save profile / Refresh profile |
 | Employee Dashboard | `F1` | Cycle focus within the active widget (search → filters → tree) |
@@ -394,29 +396,29 @@ mvn compile exec:exec -Dexec.executable=java -Dexec.args="-cp %classpath com.lmg
 
 ## Running Tests
 
-The service-layer unit tests and `LogDAOTest` mock all DAOs/drivers and run completely offline without live PostgreSQL or MongoDB instances:
+All unit tests (service layer + PostgreSQL/MongoDB DAO tests) mock their dependencies and run completely offline without live PostgreSQL or MongoDB instances:
 
 ```bash
 cd banking-app
-mvn test -Dtest="com.lmgbgpatr.service.*Test,dao.LogDAOTest"
+mvn test
 ```
 
 Covered test suites:
 - `AuthServiceTest` — login, registration validation, password encoding, profile updates, session delegation
-- `AccountServiceTest` — Luhn validation, account opening, account closing & ownership/balance checks
-- `TransactionServiceTest` — amount bounds, overdraft prevention, frozen/closed rejection, atomic transfer ordering, deposit/withdrawal routing, partial-write failure behavior
-- `QueryServiceTest` — employee vs. customer access control, counterparty account masking
-- `LogDAOTest` — MongoDB document packing and CRUD interactions
+- `AccountServiceTest` — Luhn validation, account opening, account closing, employee-only freeze/unfreeze
+- `TransactionServiceTest` — amount bounds, overdraft prevention, frozen/closed rejection, atomic transfer ordering, employee `empid` attribution, deposit/withdrawal routing, partial-write failure behavior
+- `QueryServiceTest` — employee vs. customer access control, counterparty account masking, internal-transfer deduplication, employee-only notes/logs
+- `NoteServiceTest` & `LogServiceTest` — tag normalization, CSV parsing, deduplication, blank rejection, note and activity log creation
+- `AccountDAOTest`, `TransactionDAOTest`, `UserDAOTest`, `LogDAOTest` — JDBC/MongoDB document packing and CRUD interactions
 
 ---
 
 ## Known Limitations
 
 - **MongoDB DAO queries vs. in-memory filtering**: `NoteViewer` and `LogViewer` currently filter notes (by tag, author, date range) and logs (by employee, action type, account, date range) over `QueryCache` results loaded from `getAll()` rather than pushing `$in`/`$all`/date filters directly into MongoDB queries.
-- **PostgreSQL `transactions` table schema**: The `transactions` table does not yet store an `initiated_by_employee_id` column or a distinct `WIRE_TRANSFER` check-constraint value; employee wire transfers are recorded as `TRANSFER` in PostgreSQL with full employee attribution in MongoDB (`AccountNotesBanking` with `wire-transfer` tag and `ActivityLogsBanking` with `WIRE_TRANSFER`).
+- **Wire transfer type label**: Employee wire transfers are stored in PostgreSQL with `type = 'TRANSFER'` and linked to the employee via `empid` (with full wire transfer notes and `WIRE_TRANSFER` activity logs in MongoDB).
 - **Transaction history filtering**: Date/type filtering is implemented for notes and activity logs, while customer `TxViewer` groups transactions chronologically by date without an interactive filter bar.
 - **MongoDB connection pooling**: `NoteDAO`, `LogDAO`, and `TagDAO` currently open a `MongoClient` per operation rather than sharing a single application-wide pooled `MongoClient`.
-- **Legacy JDBC DAO tests**: `AccountDAOTest`, `TransactionDAOTest`, and `UserDAOTest` predate later schema changes (such as `accno`/`obal`/`dbal` columns) and need their mock expectations updated to match the current DAOs.
 
 ---
 

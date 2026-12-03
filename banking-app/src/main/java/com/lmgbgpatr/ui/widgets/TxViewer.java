@@ -121,6 +121,17 @@ public class TxViewer extends Renderable {
                     TreeNode<String> idLeaf = TreeNode.of("id", String.valueOf(tx.id())).leaf();
                     txMap.put(idLeaf, tx.id());
                     txNode.add(idLeaf);
+
+                    if (tx.empID() != null) {
+                        String empLabel = ctx.cache().getUsers().stream()
+                            .filter(u -> u != null && u.id() == tx.empID())
+                            .findFirst()
+                            .map(u -> u.username() + " (#" + tx.empID() + ")")
+                            .orElse("Emp #" + tx.empID());
+                        TreeNode<String> empLeaf = TreeNode.of("initiated by", empLabel).leaf();
+                        txMap.put(empLeaf, tx.id());
+                        txNode.add(empLeaf);
+                    }
                 }
 
                 TreeNode<String> typeLeaf = TreeNode.of("type", typeLabel).leaf();

@@ -19,11 +19,21 @@ import dev.tamboui.widgets.input.TextInputState;
 
 public class ProfileManager extends Renderable {
 
-    private static UserData data = ctx.authService().getUserData();
+    private static UserData data;
 
-    private static TextInputState usernameState = new TextInputState(data.username());
-    private static TextInputState fnameState = new TextInputState(data.fname());
-    private static TextInputState lnameState = new TextInputState(data.lname());
+    private static final TextInputState usernameState = new TextInputState();
+    private static final TextInputState fnameState = new TextInputState();
+    private static final TextInputState lnameState = new TextInputState();
+
+    private static void syncIfNeeded() {
+        UserData current = ctx.authService().getUserData();
+        if (current != null && !current.equals(data)) {
+            data = current;
+            usernameState.setText(current.username() != null ? current.username() : "");
+            fnameState.setText(current.fname() != null ? current.fname() : "");
+            lnameState.setText(current.lname() != null ? current.lname() : "");
+        }
+    }
     
     private static void save() {
         ServiceResult result = ctx.authService().setUserData(
@@ -34,20 +44,23 @@ public class ProfileManager extends Renderable {
                 lnameState.text()
             )
         );
+        if (result.status()) {
+            data = ctx.authService().getUserData();
+        }
 
-        ctx.postNotify(new NotifyState(result.subject(), result.desc(), false)); 
+        ctx.postNotify(new NotifyState(result.subject(), result.desc(), !result.status())); 
     }
 
     private static void refresh() {
-        data = ctx.authService().getUserData();
-        usernameState.setText(data.username());
-        fnameState.setText(data.fname());
-        lnameState.setText(data.lname());
+        data = null;
+        syncIfNeeded();
         
         ctx.postNotify(new NotifyState("Profile", "Information refreshed.", false));
     }
 
     public static Element render() {
+        syncIfNeeded();
+
         return panel(
             "Profile",
             column(

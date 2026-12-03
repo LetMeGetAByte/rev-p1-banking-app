@@ -47,14 +47,17 @@ class TransactionServiceTest {
 
     @Mock AccountDAO accountDao;
     @Mock TransactionDAO transactionDao;
+    @Mock SessionContext session;
 
     TransactionService service;
 
     @BeforeEach
     void setUp() {
+        when(session.isEmployee()).thenReturn(false);
         service = ServiceTestHelper.createWithMocks(TransactionService.class, java.util.Map.of(
             "accountDao", accountDao,
-            "transactionDao", transactionDao
+            "transactionDao", transactionDao,
+            "state", session
         ));
     }
 
@@ -437,6 +440,35 @@ class TransactionServiceTest {
             verify(transactionDao).insert(captor.capture());
             assertEquals(ORIGIN_ACC_NO, captor.getValue().orgNO());   // customer is the origin
             assertEquals(BANK_ACC_NO, captor.getValue().destNO());    // bank is the destination
+        }
+
+        @Test
+        void customerTransferRecordsNullEmpId() {
+            Account o = origin("100.00");
+            Account d = dest("0.00");
+            stubHappyPath(o, d);
+            when(session.isEmployee()).thenReturn(false);
+
+            service.transfer(o, d, new BigDecimal("10.00"));
+
+            ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+            verify(transactionDao).insert(captor.capture());
+            assertNull(captor.getValue().empID());
+        }
+
+        @Test
+        void employeeTransferRecordsInitiatingEmployeeId() {
+            Account o = origin("100.00");
+            Account d = dest("0.00");
+            stubHappyPath(o, d);
+            when(session.isEmployee()).thenReturn(true);
+            when(session.id()).thenReturn(7);
+
+            service.transfer(o, d, new BigDecimal("10.00"));
+
+            ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+            verify(transactionDao).insert(captor.capture());
+            assertEquals(7, captor.getValue().empID());
         }
     }
 

@@ -720,5 +720,14 @@ class AuthServiceTest {
 
             assertSame(current, service.getUserData());
         }
+
+        @Test
+        void logoutClearsSessionState() {
+            service.logout();
+
+            verify(session).setUserData(null);
+            verify(session).setID(-1);
+            verify(session).setLevel(UserLevel.UNAUTHORIZED);
+        }
     }
 }
