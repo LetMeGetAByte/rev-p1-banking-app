@@ -4,20 +4,14 @@ import static dev.tamboui.toolkit.Toolkit.column;
 import static dev.tamboui.toolkit.Toolkit.dialog;
 import static dev.tamboui.toolkit.Toolkit.text;
 
-import java.math.BigDecimal;
 
 import com.lmgbgpatr.dto.ServiceResult;
-import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
-import com.lmgbgpatr.ui.states.ViewState;
 
 import dev.tamboui.style.Color;
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
-import dev.tamboui.toolkit.event.EventResult;
-import dev.tamboui.tui.event.KeyEvent;
-import dev.tamboui.widgets.input.TextInputState;
 
 public class CloseAccountView extends Renderable {
 

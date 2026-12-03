@@ -3,8 +3,6 @@ package com.lmgbgpatr.ui;
 import static dev.tamboui.toolkit.Toolkit.panel;
 import static dev.tamboui.toolkit.Toolkit.stack;
 
-import java.util.Iterator;
-
 import com.lmgbgpatr.service.AccountService;
 import com.lmgbgpatr.service.AuthService;
 import com.lmgbgpatr.service.LogService;
@@ -16,14 +14,6 @@ import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.QueryCache;
 import com.lmgbgpatr.ui.states.ViewStack;
 import com.lmgbgpatr.ui.states.ViewState;
-import com.lmgbgpatr.ui.views.AccountView;
-import com.lmgbgpatr.ui.views.CreationView;
-import com.lmgbgpatr.ui.views.DashboardView;
-import com.lmgbgpatr.ui.views.EmptyView;
-import com.lmgbgpatr.ui.views.ErrorView;
-import com.lmgbgpatr.ui.views.LoginView;
-import com.lmgbgpatr.ui.views.NotifyView;
-
 import dev.tamboui.toolkit.app.ToolkitApp;
 import dev.tamboui.toolkit.element.Element;
 

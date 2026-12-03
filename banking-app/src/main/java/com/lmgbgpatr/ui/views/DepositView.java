@@ -1,18 +1,13 @@
 package com.lmgbgpatr.ui.views;
 
-import static dev.tamboui.toolkit.Toolkit.row;
-import static dev.tamboui.toolkit.Toolkit.spacer;
 import static dev.tamboui.toolkit.Toolkit.column;
 import static dev.tamboui.toolkit.Toolkit.dialog;
 import static dev.tamboui.toolkit.Toolkit.text;
 import static dev.tamboui.toolkit.Toolkit.textInput;
 
 import java.math.BigDecimal;
-import java.util.List;
-
 import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Account;
-import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
 import com.lmgbgpatr.ui.states.ViewState;

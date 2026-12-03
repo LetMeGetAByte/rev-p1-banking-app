@@ -10,16 +10,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import com.lmgbgpatr.ui.views.AccountView;
-import com.lmgbgpatr.ui.views.CreationView;
-import com.lmgbgpatr.ui.views.DashboardView;
-import com.lmgbgpatr.ui.views.EmptyView;
-import com.lmgbgpatr.ui.views.ErrorView;
-import com.lmgbgpatr.ui.views.LoginView;
-import com.lmgbgpatr.ui.views.NotifyView;
-
 import dev.tamboui.toolkit.app.ToolkitRunner;
-import dev.tamboui.toolkit.element.ContainerElement;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.focus.FocusManager;
 
