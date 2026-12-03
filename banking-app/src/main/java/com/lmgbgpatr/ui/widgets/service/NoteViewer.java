@@ -63,7 +63,6 @@ public class NoteViewer extends Renderable {
     private static final ViewerState ACCOUNT_STATE = new ViewerState("account-notes", ViewState.Account, ACCOUNT_TREE_ID);
 
     private static final class ViewerState {
-        final String prefix;
         final ViewState parentView;
         final String treeID;
         final String tagInputID;
@@ -86,7 +85,6 @@ public class NoteViewer extends Renderable {
         int visibleCount = 0;
 
         ViewerState(String prefix, ViewState parentView, String treeID) {
-            this.prefix = prefix;
             this.parentView = parentView;
             this.treeID = treeID;
             this.tagInputID = prefix + "-tag-input";

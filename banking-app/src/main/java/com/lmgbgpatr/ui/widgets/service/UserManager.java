@@ -56,7 +56,6 @@ public class UserManager extends Renderable {
     private static final ToggleState flaggedOnlyState = new ToggleState(false);
 
     private static List<User> users = List.of();
-    private static List<TreeNode<User>> rootNodes = List.of();
     private static TreeElement<ToggleElement> filterTree;
     private static TreeElement<User> userTree;
     private static long lastCacheVersion = -1;
@@ -137,7 +136,6 @@ public class UserManager extends Renderable {
         flaggedAccountsTotal = flaggedAccountIDs.size();
 
         if (users == null || users.isEmpty()) {
-            rootNodes = roots;
             return tree;
         }
 
@@ -191,7 +189,6 @@ public class UserManager extends Renderable {
             tree.add(TreeNode.<User>of("(No matching users)").leaf());
         }
 
-        rootNodes = roots;
         return tree;
     }
 
