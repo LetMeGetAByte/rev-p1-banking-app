@@ -1,6 +1,5 @@
 package com.lmgbgpatr.dao;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -17,9 +16,7 @@ import org.slf4j.LoggerFactory;
 import com.lmgbgpatr.dao.config.DatabaseConfig;
 import com.lmgbgpatr.dto.AccountStanding;
 import com.lmgbgpatr.dto.AccountType;
-import com.lmgbgpatr.dto.UserLevel;
 import com.lmgbgpatr.model.Account;
-import com.lmgbgpatr.model.User;
 
 public class AccountDAO implements DataAccessObject<Account> {
 

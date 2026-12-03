@@ -1,18 +1,11 @@
 package com.lmgbgpatr.dao;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.time.Instant;
-import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.time.OffsetDateTime;
 
 import com.lmgbgpatr.model.Log;
-import com.lmgbgpatr.model.Note;
 
 import static com.mongodb.client.model.Filters.eq;
 

@@ -1,11 +1,9 @@
 package com.lmgbgpatr.dao;
 
-import com.lmgbgpatr.model.Note;
 import com.lmgbgpatr.model.Tag;
 
 import static com.mongodb.client.model.Filters.eq;
 
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,7 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.mongodb.MongoException;
-import com.mongodb.MongoWriteException;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;

@@ -1,6 +1,5 @@
 package com.lmgbgpatr.dao;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -11,7 +10,6 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
-import java.sql.Timestamp;
 
 import javax.sql.DataSource;
 
@@ -19,11 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.lmgbgpatr.dao.config.DatabaseConfig;
-import com.lmgbgpatr.dto.AccountType;
 import com.lmgbgpatr.dto.TransactionType;
-import com.lmgbgpatr.dto.UserLevel;
-import com.lmgbgpatr.model.Account;
-import com.lmgbgpatr.model.User;
 import com.lmgbgpatr.model.Transaction;
 
 
