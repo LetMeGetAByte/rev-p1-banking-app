@@ -5,7 +5,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -46,7 +45,12 @@ class AuthServiceTest {
 
     /** Everything here must be rejected by verifyText as "special characters". */
     private static final String[] SPECIAL_CHAR_TEXTS = {
-            "bob!", "bob-smith", "bob.smith", "bob@home", "bob smith", " bob", "bob "
+            "bob!", "bob-smith", "bob.smith", "bob@home"
+    };
+
+    /** Everything here must be rejected by verifyText as "whitespaces". */
+    private static final String[] WHITESPACE_TEXTS = {
+            "bob smith", " bob", "bob "
     };
 
     @Mock
@@ -64,6 +68,7 @@ class AuthServiceTest {
         when(encoder.encode(anyString())).thenReturn(ENCODED);
         when(session.id()).thenReturn(USER_ID);
         when(session.password()).thenReturn(HASH);
+        when(session.isAuthorized()).thenReturn(true);
     }
 
     // ---------------------------------------------------------------- helpers
@@ -129,6 +134,10 @@ class AuthServiceTest {
                 assertFailure(service.register(bad, PASSWORD, "Alice", "Smith"),
                         "Username", "Cannot contain special characters.");
             }
+            for (String bad : WHITESPACE_TEXTS) {
+                assertFailure(service.register(bad, PASSWORD, "Alice", "Smith"),
+                        "Username", "Cannot contain whitespaces.");
+            }
             verifyNoInteractions(dao, encoder);
         }
 
@@ -141,9 +150,6 @@ class AuthServiceTest {
         }
 
         @Test
-        @Disabled("Documents suspected bug: every whitespace character is also a non-word character, so "
-                + "the special-characters check always fires first and the 'Cannot contain whitespaces.' "
-                + "branch of verifyText is unreachable")
         void usernameWithSpaceReportsWhitespaceMessage() {
             assertFailure(service.register("bob smith", PASSWORD, "Alice", "Smith"),
                     "Username", "Cannot contain whitespaces.");
@@ -180,7 +186,7 @@ class AuthServiceTest {
             assertFailure(service.register(USERNAME, PASSWORD, " ", "Smith"),
                     "First name", "Cannot be blank.");
             assertFailure(service.register(USERNAME, PASSWORD, "Al ice", "Smith"),
-                    "First name", "Cannot contain special characters.");
+                    "First name", "Cannot contain whitespaces.");
             verifyNoInteractions(dao, encoder);
         }
 
@@ -552,6 +558,8 @@ class AuthServiceTest {
             assertFailure(service.setUserData(data("  ", "Alice", "Smith")),
                     "Username", "Cannot be blank.");
             assertFailure(service.setUserData(data("bad name!", "Alice", "Smith")),
+                    "Username", "Cannot contain whitespaces.");
+            assertFailure(service.setUserData(data("bad!name", "Alice", "Smith")),
                     "Username", "Cannot contain special characters.");
 
             verifyNoInteractions(dao);
@@ -578,7 +586,7 @@ class AuthServiceTest {
             assertFailure(service.setUserData(data(USERNAME, "Alice", " ")),
                     "Last name", "Cannot be blank.");
             assertFailure(service.setUserData(data(USERNAME, "Alice", "Smith Jr")),
-                    "Last name", "Cannot contain special characters.");
+                    "Last name", "Cannot contain whitespaces.");
 
             verifyNoInteractions(dao);
             verify(session, never()).setUserData(any());
@@ -657,9 +665,6 @@ class AuthServiceTest {
         }
 
         @Test
-        @Disabled("Documents suspected bug: the DAO receives the raw submitted names (e.g. 'aLICE') while "
-                + "the session and register() use the normalized form ('Alice'), so the database and the "
-                + "session disagree after a profile edit")
         void databaseReceivesNormalizedNames() {
             when(dao.updateDataByID(eq(USER_ID), any(UserData.class))).thenReturn(true);
 
@@ -672,8 +677,6 @@ class AuthServiceTest {
         }
 
         @Test
-        @Disabled("Documents suspected bug: setUserData(null) throws NullPointerException "
-                + "instead of returning a failure result")
         void nullDataReturnsFailureResult() {
             ServiceResult result = service.setUserData(null);
 
@@ -681,9 +684,6 @@ class AuthServiceTest {
         }
 
         @Test
-        @Disabled("Documents suspected gap: setUserData never checks that anyone is logged in, so it "
-                + "writes to whatever id the session holds. Assumes isAuthorized() is false when no one "
-                + "(or only a pending UNAUTHORIZED user) is logged in")
         void profileCannotBeUpdatedWithoutAnAuthorizedSession() {
             when(session.isAuthorized()).thenReturn(false);
 

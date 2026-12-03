@@ -9,7 +9,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -201,18 +200,16 @@ class AccountServiceTest {
             service.closeAccount(ACCOUNT_ID);
 
             ArgumentCaptor<Account> captor = ArgumentCaptor.forClass(Account.class);
-            verify(dao, times(2)).updateAccount(captor.capture());
+            verify(dao, times(1)).updateAccount(captor.capture());
             List<Account> updates = captor.getAllValues();
 
             // 0 is the db's internal employee account
             assertEquals(0, updates.get(0).custID());
-            assertEquals(AccountStanding.CLOSED, updates.get(1).standing());
-            assertEquals(ACCOUNT_ID, updates.get(1).id());
+            assertEquals(AccountStanding.CLOSED, updates.get(0).standing());
+            assertEquals(ACCOUNT_ID, updates.get(0).id());
         }
 
         @Test
-        @Disabled("Documents suspected bug: closedAcc is built from account.custID() "
-                + "(the original owner), so the second update undoes the reassignment to 0")
         void finalUpdateKeepsAccountReassignedToEmployeeAccount() {
             when(dao.getByID(ACCOUNT_ID)).thenReturn(ownedAccount(CUSTOMER_ID, "0.00"));
             when(dao.updateAccount(any(Account.class))).thenReturn(true);
@@ -220,8 +217,8 @@ class AccountServiceTest {
             service.closeAccount(ACCOUNT_ID);
 
             ArgumentCaptor<Account> captor = ArgumentCaptor.forClass(Account.class);
-            verify(dao, times(2)).updateAccount(captor.capture());
-            assertEquals(0, captor.getAllValues().get(1).custID());
+            verify(dao, times(1)).updateAccount(captor.capture());
+            assertEquals(0, captor.getAllValues().get(0).custID());
         }
 
         @Test
@@ -287,14 +284,81 @@ class AccountServiceTest {
         }
 
         @Test
-        @Disabled("Documents suspected bug: unknown account id returns null from the DAO "
-                + "and closeAccount throws NullPointerException instead of a failure result")
         void unknownAccountReturnsFailureResult() {
             when(dao.getByID(ACCOUNT_ID)).thenReturn(null);
 
             ServiceResult result = service.closeAccount(ACCOUNT_ID);
 
             assertFalse(result.status());
+        }
+    }
+
+    // --------------------------------------------------- freeze / unfreeze
+
+    @Nested
+    @DisplayName("freezeAccount and unfreezeAccount")
+    class FreezeAndUnfreeze {
+
+        @Test
+        void customerCannotFreezeOrUnfreezeAccount() {
+            when(session.isEmployee()).thenReturn(false);
+
+            assertFalse(service.freezeAccount(ACCOUNT_ID).status());
+            assertFalse(service.unfreezeAccount(ACCOUNT_ID).status());
+            verifyNoInteractions(dao);
+        }
+
+        @Test
+        void employeeCanFreezeGoodAccount() {
+            when(session.isEmployee()).thenReturn(true);
+            when(dao.getByID(ACCOUNT_ID)).thenReturn(
+                new Account(ACCOUNT_ID, CUSTOMER_ID, ACC_NO, TYPE, AccountStanding.GOOD, new BigDecimal("100.00"))
+            );
+            when(dao.updateAccount(any(Account.class))).thenReturn(true);
+
+            ServiceResult result = service.freezeAccount(ACCOUNT_ID);
+
+            assertTrue(result.status());
+            ArgumentCaptor<Account> captor = ArgumentCaptor.forClass(Account.class);
+            verify(dao).updateAccount(captor.capture());
+            assertEquals(AccountStanding.FROZEN, captor.getValue().standing());
+        }
+
+        @Test
+        void employeeCanUnfreezeFrozenAccount() {
+            when(session.isEmployee()).thenReturn(true);
+            when(dao.getByID(ACCOUNT_ID)).thenReturn(
+                new Account(ACCOUNT_ID, CUSTOMER_ID, ACC_NO, TYPE, AccountStanding.FROZEN, new BigDecimal("100.00"))
+            );
+            when(dao.updateAccount(any(Account.class))).thenReturn(true);
+
+            ServiceResult result = service.unfreezeAccount(ACCOUNT_ID);
+
+            assertTrue(result.status());
+            ArgumentCaptor<Account> captor = ArgumentCaptor.forClass(Account.class);
+            verify(dao).updateAccount(captor.capture());
+            assertEquals(AccountStanding.GOOD, captor.getValue().standing());
+        }
+
+        @Test
+        void closedAccountCannotBeFrozenOrUnfrozen() {
+            when(session.isEmployee()).thenReturn(true);
+            when(dao.getByID(ACCOUNT_ID)).thenReturn(
+                new Account(ACCOUNT_ID, CUSTOMER_ID, ACC_NO, TYPE, AccountStanding.CLOSED, BigDecimal.ZERO)
+            );
+
+            assertFalse(service.freezeAccount(ACCOUNT_ID).status());
+            assertFalse(service.unfreezeAccount(ACCOUNT_ID).status());
+            verify(dao, never()).updateAccount(any());
+        }
+
+        @Test
+        void unknownAccountReturnsFailure() {
+            when(session.isEmployee()).thenReturn(true);
+            when(dao.getByID(ACCOUNT_ID)).thenReturn(null);
+
+            assertFalse(service.freezeAccount(ACCOUNT_ID).status());
+            verify(dao, never()).updateAccount(any());
         }
     }
 }

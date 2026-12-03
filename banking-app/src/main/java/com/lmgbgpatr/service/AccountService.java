@@ -90,6 +90,10 @@ public class AccountService {
         logger.info("Closing account with id: {}", id);
         Account account = dao.getByID(id);
 
+        if (account == null) {
+            return new ServiceResult("Account", "Could not find the associated account.", false);
+        }
+
         if (account.custID() != state.id()) {
             return new ServiceResult("Account", "Unauthorized closure attempted.", false);
         }
@@ -103,11 +107,9 @@ public class AccountService {
         }
 
         // 0 is the magic number for the db's internal employee account
-        boolean status = dao.updateAccount(account.withCustID(0));
+        boolean status = dao.updateAccount(account.withCustID(0).withStanding(AccountStanding.CLOSED));
 
         if (status) {
-            Account closedAcc = new Account(account.id(), account.custID(), account.accNo(), account.type(), AccountStanding.CLOSED, account.balance());
-            dao.updateAccount(closedAcc);
             return new ServiceResult("Account", "Account was successfully closed.", true);
         } else {
             return new ServiceResult(

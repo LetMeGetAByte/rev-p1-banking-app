@@ -9,7 +9,6 @@ import java.time.OffsetDateTime;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -152,8 +151,6 @@ class TransactionServiceTest {
         }
 
         @Test
-        @Disabled("Documents suspected bug: the threshold is new BigDecimal(0.009) (double constructor), "
-                + "which is 0.00899999..., so an amount of exactly 0.009 slips past the < $0.01 check")
         void amountJustBelowOneCentIsRejected() {
             Account o = origin("100.00");
             Account d = dest("0.00");
@@ -292,8 +289,6 @@ class TransactionServiceTest {
         }
 
         @Test
-        @Disabled("Documents suspected bug: standing is read from the caller-supplied org/dest objects, "
-                + "not the freshly loaded DAO copies, so a stale 'open' object bypasses a freeze")
         void standingIsCheckedAgainstFreshDaoCopy() {
             Account staleOpen = origin("100.00");
             Account freshFrozen = account(ORIGIN_ID, ORIGIN_ACC_NO, AccountStanding.FROZEN, "100.00");
@@ -307,8 +302,6 @@ class TransactionServiceTest {
         }
 
         @Test
-        @Disabled("Documents suspected bug: an unknown account id returns null from the DAO and "
-                + "transfer throws NullPointerException instead of a failure result")
         void unknownAccountReturnsFailureResult() {
             when(accountDao.getByID(ORIGIN_ID)).thenReturn(null);
             when(accountDao.getByID(DEST_ID)).thenReturn(dest("0.00"));

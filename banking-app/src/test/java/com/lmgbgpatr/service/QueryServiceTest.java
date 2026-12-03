@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 import java.util.List;
@@ -28,8 +27,6 @@ import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.model.User;
-import com.lmgbgpatr.service.SessionContext;
-import com.lmgbgpatr.service.QueryService;
 /**
  * Pure unit tests: every DAO and the session are mocked, so no PostgreSQL
  * (or MongoDB) is needed. Requires Mockito 5+ (inline mock maker) to mock
@@ -246,6 +243,31 @@ class QueryServiceTest {
         }
 
         @Test
+        void customerInternalTransferBetweenOwnAccountsIsDeduplicatedAndUnmasked() {
+            asCustomer();
+            Account accA = account(1111_2222_3333L);
+            Account accB = account(4444_5555_6666L);
+            when(accountDao.getByCustID(CUSTOMER_ID)).thenReturn(List.of(accA, accB));
+
+            Transaction internal = new Transaction(
+                7, 1111_2222_3333L, 4444_5555_6666L,
+                new java.math.BigDecimal("25.00"),
+                new java.math.BigDecimal("75.00"),
+                new java.math.BigDecimal("125.00"),
+                com.lmgbgpatr.dto.TransactionType.TRANSFER,
+                java.time.OffsetDateTime.now()
+            );
+            // DAO returns the same row twice when querying both owned account numbers
+            when(transactionDao.getByAccountNOs(any(Long[].class))).thenReturn(List.of(internal, internal));
+
+            List<Transaction> result = service.getTransactions();
+
+            assertEquals(1, result.size());
+            assertEquals(1111_2222_3333L, result.getFirst().orgNO());
+            assertEquals(4444_5555_6666L, result.getFirst().destNO());
+        }
+
+        @Test
         void daoFailurePropagatesToCaller() {
             asCustomer();
             when(transactionDao.getByAccountNOs(any()))
@@ -253,6 +275,44 @@ class QueryServiceTest {
 
             assertThrows(RuntimeException.class,
                     () -> service.getTransactions(List.of(account(10L))));
+        }
+    }
+
+    // --------------------------------------------------------- notes & logs
+
+    @Nested
+    @DisplayName("getNotes and getLogs")
+    class GetNotesAndLogs {
+
+        @Test
+        void customerCannotReadNotesOrLogs() {
+            asCustomer();
+
+            assertTrue(service.getNotes().isEmpty());
+            assertTrue(service.getLogs().isEmpty());
+            verifyNoInteractions(noteDao, logDao);
+        }
+
+        @Test
+        void employeeReceivesNotesAndLogsFromDaos() {
+            asEmployee();
+            var note = mock(com.lmgbgpatr.model.Note.class);
+            var log = mock(com.lmgbgpatr.model.Log.class);
+            when(noteDao.getAll()).thenReturn(List.of(note));
+            when(logDao.getAll()).thenReturn(List.of(log));
+
+            assertEquals(List.of(note), service.getNotes());
+            assertEquals(List.of(log), service.getLogs());
+        }
+
+        @Test
+        void nullDaoResponsesBecomeEmptyLists() {
+            asEmployee();
+            when(noteDao.getAll()).thenReturn(null);
+            when(logDao.getAll()).thenReturn(null);
+
+            assertTrue(service.getNotes().isEmpty());
+            assertTrue(service.getLogs().isEmpty());
         }
     }
 }

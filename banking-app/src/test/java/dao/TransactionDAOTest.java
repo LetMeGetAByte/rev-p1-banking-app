@@ -104,6 +104,8 @@ public class TransactionDAOTest {
             when(mockRS.getLong("orgno")).thenReturn(expected.orgNO());
             when(mockRS.getLong("destno")).thenReturn(expected.destNO());
             when(mockRS.getBigDecimal("amount")).thenReturn(expected.amount());
+            when(mockRS.getBigDecimal("obal")).thenReturn(expected.oBal());
+            when(mockRS.getBigDecimal("dbal")).thenReturn(expected.dBal());
             when(mockRS.getString("type")).thenReturn(expected.type().toString());
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
@@ -129,30 +131,32 @@ public class TransactionDAOTest {
         @ValueSource(ints = {0, 1})
         void validOrgID_getOrgID_returnTransaction(int index) throws SQLException {
             Transaction expected = mockTxArr[index];
-            when(mockRS.next()).thenReturn(true);
+            when(mockRS.next()).thenReturn(true, false);
             when(mockRS.getInt("id")).thenReturn(expected.id());
             when(mockRS.getLong("orgno")).thenReturn(expected.orgNO());
             when(mockRS.getLong("destno")).thenReturn(expected.destNO());
             when(mockRS.getBigDecimal("amount")).thenReturn(expected.amount());
+            when(mockRS.getBigDecimal("obal")).thenReturn(expected.oBal());
+            when(mockRS.getBigDecimal("dbal")).thenReturn(expected.dBal());
             when(mockRS.getString("type")).thenReturn(expected.type().toString());
             when(mockRS.getTimestamp("timestamp"))
                 .thenReturn(Timestamp.valueOf(expected.timestamp().toLocalDateTime()));
 
             List<Transaction> actual = dao.getByOrgNO(expected.orgNO());
 
-            assertEquals(expected, actual);
+            assertEquals(List.of(expected), actual);
             verify(mockPstmt).setLong(1, expected.orgNO());
         }
 
         @Test
-        void invalidOrgID_getOrgID_returnNull() throws SQLException {
+        void invalidOrgID_getOrgID_returnEmptyList() throws SQLException {
             when(mockRS.next()).thenReturn(false);
 
-            int orgID = -1;
-            List<Transaction> actual = dao.getByOrgNO(orgID);
+            long orgNO = -1L;
+            List<Transaction> actual = dao.getByOrgNO(orgNO);
 
-            assertNull(actual);
-            verify(mockPstmt).setInt(1, orgID);
+            assertTrue(actual.isEmpty());
+            verify(mockPstmt).setLong(1, orgNO);
         }
     }
 
@@ -173,6 +177,8 @@ public class TransactionDAOTest {
             when(mockRS.getLong("orgno")).thenReturn(mockTx0.orgNO(), mockTx1.orgNO());
             when(mockRS.getLong("destno")).thenReturn(mockTx0.destNO(), mockTx1.destNO());
             when(mockRS.getBigDecimal("amount")).thenReturn(mockTx0.amount(), mockTx1.amount());
+            when(mockRS.getBigDecimal("obal")).thenReturn(mockTx0.oBal(), mockTx1.oBal());
+            when(mockRS.getBigDecimal("dbal")).thenReturn(mockTx0.dBal(), mockTx1.dBal());
             when(mockRS.getString("type"))
                 .thenReturn(mockTx0.type().toString(), mockTx1.type().toString());
             when(mockRS.getTimestamp("timestamp")).thenReturn(
@@ -183,8 +189,8 @@ public class TransactionDAOTest {
             List<Transaction> actual = dao.getAll();
 
             assertEquals(List.of(mockTx0, mockTx1), actual);
-            // each transaction has three int fields (id, orgid, destId), hence 3
-            verify(mockRS, times(mockTxArr.length * 3)).getInt(anyString());
+            // each transaction has one int field (id); orgno and destno are longs
+            verify(mockRS, times(mockTxArr.length)).getInt(anyString());
         }
 
         @Test
@@ -209,16 +215,14 @@ public class TransactionDAOTest {
 
         @Test
         void validTransaction_insert_unpackModelAndCommit() throws SQLException {
-            Timestamp expectedUtcTimestamp = Timestamp.valueOf(
-                mockTx0.timestamp().atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime()
-            );
-
             dao.insert(mockTx0);
 
             verify(mockPstmt).setLong(1, mockTx0.orgNO());
             verify(mockPstmt).setLong(2, mockTx0.destNO());
             verify(mockPstmt).setBigDecimal(3, mockTx0.amount());
-            verify(mockPstmt).setString(4, mockTx0.type().toString());
+            verify(mockPstmt).setBigDecimal(4, mockTx0.oBal());
+            verify(mockPstmt).setBigDecimal(5, mockTx0.dBal());
+            verify(mockPstmt).setString(6, mockTx0.type().toString());
             verify(mockPstmt, times(1)).executeUpdate();
             verify(mockConn, times(1)).setAutoCommit(false);
             verify(mockConn, times(1)).commit();

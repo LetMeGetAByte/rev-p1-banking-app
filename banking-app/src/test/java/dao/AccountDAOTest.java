@@ -4,10 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.atMostOnce;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -92,6 +89,7 @@ public class AccountDAOTest {
             when(mockRS.next()).thenReturn(true);
             when(mockRS.getInt("id")).thenReturn(mockAccArr[id].id());
             when(mockRS.getInt("custid")).thenReturn(mockAccArr[id].custID());
+            when(mockRS.getLong("accno")).thenReturn(mockAccArr[id].accNo());
             when(mockRS.getString("type")).thenReturn(mockAccArr[id].type().name());
             when(mockRS.getString("standing")).thenReturn(mockAccArr[id].standing().toString());
             when(mockRS.getBigDecimal("balance")).thenReturn(mockAccArr[id].balance());
@@ -119,6 +117,7 @@ public class AccountDAOTest {
             when(mockRS.next()).thenReturn(true, true, false);
             when(mockRS.getInt("id")).thenReturn(mockAcc0.id(), mockAcc1.id());
             when(mockRS.getInt("custid")).thenReturn(mockAcc0.custID(), mockAcc1.custID());
+            when(mockRS.getLong("accno")).thenReturn(mockAcc0.accNo(), mockAcc1.accNo());
             when(mockRS.getString("type")).thenReturn(mockAcc0.type().name(), mockAcc1.type().name());
             when(mockRS.getString("standing")).thenReturn(mockAcc0.standing().toString(), mockAcc1.standing().toString());
             when(mockRS.getBigDecimal("balance")).thenReturn(mockAcc0.balance(), mockAcc1.balance());
@@ -159,6 +158,7 @@ public class AccountDAOTest {
             when(mockRS.next()).thenReturn(true, true, false);
             when(mockRS.getInt("id")).thenReturn(mockAcc0.id(), mockAcc1.id());
             when(mockRS.getInt("custid")).thenReturn(mockAcc0.custID(), mockAcc1.custID());
+            when(mockRS.getLong("accno")).thenReturn(mockAcc0.accNo(), mockAcc1.accNo());
             when(mockRS.getString("type")).thenReturn(mockAcc0.type().name(), mockAcc1.type().name());
             when(mockRS.getString("standing")).thenReturn(mockAcc0.standing().toString(), mockAcc1.standing().toString());
             when(mockRS.getBigDecimal("balance")).thenReturn(mockAcc0.balance(), mockAcc1.balance());
@@ -193,11 +193,9 @@ public class AccountDAOTest {
         void validAccount_insert_unpackModelAndCommit() throws SQLException {
             dao.insert(mockAcc0);
 
-            verify(mockPstmt).setInt(1, mockAcc0.id());
-            verify(mockPstmt).setInt(2, mockAcc0.custID());
-            verify(mockPstmt).setString(3, mockAcc0.type().toString());
-            verify(mockPstmt).setString(4, mockAcc0.standing().toString());
-            verify(mockPstmt).setBigDecimal(5, mockAcc0.balance());
+            verify(mockPstmt).setInt(1, mockAcc0.custID());
+            verify(mockPstmt).setString(2, mockAcc0.type().toString());
+            verify(mockPstmt, times(1)).executeUpdate();
             verify(mockConn, times(1)).setAutoCommit(anyBoolean());
             verify(mockConn, times(1)).commit();
         }

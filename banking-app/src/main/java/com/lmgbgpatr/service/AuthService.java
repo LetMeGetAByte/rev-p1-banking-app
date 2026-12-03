@@ -52,9 +52,9 @@ public class AuthService {
 
         if (text.isBlank()) return "Cannot be blank.";
 
-        if (!text.equals(text.replaceAll("\\W", ""))) return "Cannot contain special characters.";
-
         if (!text.equals(text.replaceAll("\\s+", ""))) return "Cannot contain whitespaces.";
+
+        if (!text.equals(text.replaceAll("\\W", ""))) return "Cannot contain special characters.";
 
         return null;
     }
@@ -84,6 +84,14 @@ public class AuthService {
     }
 
     public ServiceResult setUserData(UserData data) {
+        if (!Boolean.TRUE.equals(state.isAuthorized())) {
+            return new ServiceResult("Profile", "You must be logged in to update your profile.", false);
+        }
+
+        if (data == null) {
+            return new ServiceResult("Profile", "User data cannot be null.", false);
+        }
+
         String verUN = verifyText(data.username());
         String verFN = verifyText(data.fname());
         String verLN = verifyText(data.lname());
@@ -102,15 +110,22 @@ public class AuthService {
             return new ServiceResult("Last name", verLN, false);
         }
 
-        boolean status = dao.updateDataByID(state.id(), data);
+        UserData normalized = new UserData(
+            data.username(),
+            data.password(),
+            normalizeName(data.fname()),
+            normalizeName(data.lname())
+        );
+
+        boolean status = dao.updateDataByID(state.id(), normalized);
 
         if (status) {
             state.setUserData(
                 new UserData(
-                    data.username(),
+                    normalized.username(),
                     state.password(),
-                    normalizeName(data.fname()),
-                    normalizeName(data.lname())
+                    normalized.fname(),
+                    normalized.lname()
                 )
             );
             return new ServiceResult("Profile", "Information saved.", status);

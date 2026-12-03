@@ -90,7 +90,7 @@ public class UserDAOTest {
             when(mockRS.getString("password")).thenReturn(mockUserArr[id].password());
             when(mockRS.getString("fname")).thenReturn(mockUserArr[id].fname());
             when(mockRS.getString("lname")).thenReturn(mockUserArr[id].lname());
-            when(mockRS.getInt("level")).thenReturn(mockUserArr[id].level().ordinal());
+            when(mockRS.getString("level")).thenReturn(mockUserArr[id].level().name());
 
             User actual = dao.getByID(id);
 
@@ -119,7 +119,7 @@ public class UserDAOTest {
             when(mockRS.getString("password")).thenReturn(expected.password());
             when(mockRS.getString("fname")).thenReturn(expected.fname());
             when(mockRS.getString("lname")).thenReturn(expected.lname());
-            when(mockRS.getInt("level")).thenReturn(expected.level().ordinal());
+            when(mockRS.getString("level")).thenReturn(expected.level().name());
 
             User actual = dao.getByUsername(expected.username());
 
@@ -157,13 +157,13 @@ public class UserDAOTest {
             when(mockRS.getString("password")).thenReturn(mockUser0.password(), mockUser1.password());
             when(mockRS.getString("fname")).thenReturn(mockUser0.fname(), mockUser1.fname());
             when(mockRS.getString("lname")).thenReturn(mockUser0.lname(), mockUser1.lname());
-            when(mockRS.getInt("level")).thenReturn(mockUser0.level().ordinal(), mockUser1.level().ordinal());
+            when(mockRS.getString("level")).thenReturn(mockUser0.level().name(), mockUser1.level().name());
 
             List<User> actual = dao.getAll();
 
             assertEquals(List.of(mockUser0, mockUser1), actual);
-            // each user has two int fields (id and level), hence 2
-            verify(mockRS, times(mockUserArr.length * 2)).getInt(anyString());
+            // each user has one int field (id); level is stored as text
+            verify(mockRS, times(mockUserArr.length)).getInt(anyString());
         }
 
         @Test

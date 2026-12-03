@@ -1,6 +1,7 @@
 package com.lmgbgpatr.service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.security.Provider.Service;
 import java.time.OffsetDateTime;
 
@@ -38,7 +39,11 @@ public class TransactionService {
     }
     
     public ServiceResult transfer(Account org, Account dest, BigDecimal amount, TransactionType type) {
-        if (amount.compareTo(new BigDecimal(0.009)) <= 0) {
+        if (org == null || dest == null) {
+            return new ServiceResult("Transaction", "Account(s) could not be found.", false);
+        }
+
+        if (amount.compareTo(new BigDecimal("0.01")) < 0) {
             return new ServiceResult("Transaction", "Cannot transfer less than $0.01.", false);
         }
 
@@ -49,6 +54,10 @@ public class TransactionService {
         Account originAcc = accountDao.getByID(org.id());
         Account destAcc = accountDao.getByID(dest.id());
 
+        if (originAcc == null || destAcc == null) {
+            return new ServiceResult("Transaction", "Account(s) could not be found.", false);
+        }
+
         if (originAcc.equals(destAcc)) {
             return new ServiceResult("Transaction", "Cannot transfer funds into the same account.", false);
         }
@@ -57,19 +66,19 @@ public class TransactionService {
             return new ServiceResult("Transaction", "Cannot transfer more funds than an account has", false);
         }
 
-        if (org.standing() == AccountStanding.FROZEN) {
+        if (originAcc.standing() == AccountStanding.FROZEN) {
             return new ServiceResult("Transaction", "Cannot transfer funds from a frozen account", false);
         }
 
-        if (dest.standing() == AccountStanding.FROZEN) {
+        if (destAcc.standing() == AccountStanding.FROZEN) {
             return new ServiceResult("Transaction", "Cannot transfer funds to a frozen account", false);
         }
 
-        if (org.standing() == AccountStanding.CLOSED) {
+        if (originAcc.standing() == AccountStanding.CLOSED) {
             return new ServiceResult("Transaction", "Cannot transfer funds from a closed account", false);
         }
 
-        if (dest.standing() == AccountStanding.CLOSED) {
+        if (destAcc.standing() == AccountStanding.CLOSED) {
             return new ServiceResult("Transaction", "Cannot transfer funds to a closed account", false);
         }
 
