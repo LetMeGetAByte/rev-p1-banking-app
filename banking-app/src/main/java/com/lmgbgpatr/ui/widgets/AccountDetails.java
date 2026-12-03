@@ -10,8 +10,6 @@ import com.lmgbgpatr.dto.AccountType;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.NotifyState;
-import com.lmgbgpatr.ui.states.ViewState;
-
 import dev.tamboui.text.CharWidth;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.widgets.table.Row;
