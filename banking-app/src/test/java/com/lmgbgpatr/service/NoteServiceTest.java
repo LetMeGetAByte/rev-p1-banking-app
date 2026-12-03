@@ -18,7 +18,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.NoteDAO;
 import com.lmgbgpatr.dao.TagDAO;
 import com.lmgbgpatr.dto.ServiceResult;
@@ -29,7 +28,6 @@ import com.lmgbgpatr.model.Tag;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class NoteServiceTest {
 
-    @Mock AccountDAO accountDao;
     @Mock NoteDAO noteDao;
     @Mock TagDAO tagDao;
 
@@ -37,7 +35,10 @@ class NoteServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new NoteService(accountDao, noteDao, tagDao);
+        service = ServiceTestHelper.createWithMocks(NoteService.class, java.util.Map.of(
+            "noteDao", noteDao,
+            "tagDao", tagDao
+        ));
     }
 
     @Nested

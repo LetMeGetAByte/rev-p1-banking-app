@@ -31,13 +31,6 @@ import com.lmgbgpatr.model.Transaction;
 
 /**
  * Pure unit tests: both DAOs are mocked, so no database is needed.
- * Requires Mockito 5+ and the constructor-injection refactor of
- * TransactionService.
- *
- * NOTE: assumes Account exposes id(), custID(), accNo(), type(), standing(),
- * balance(), withBalance(..), and that Transaction exposes originAccNo(),
- * destAccNo(), amount(), originBalance(), destBalance(), type(). Adjust the
- * names in the helper/assertions below if your record differs.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -59,7 +52,10 @@ class TransactionServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TransactionService(accountDao, transactionDao);
+        service = ServiceTestHelper.createWithMocks(TransactionService.class, java.util.Map.of(
+            "accountDao", accountDao,
+            "transactionDao", transactionDao
+        ));
     }
 
     // ---------------------------------------------------------------- helpers

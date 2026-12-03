@@ -14,7 +14,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Log;
@@ -22,14 +21,15 @@ import com.lmgbgpatr.model.Log;
 @ExtendWith(MockitoExtension.class)
 class LogServiceTest {
 
-    @Mock AccountDAO accountDao;
     @Mock LogDAO logDao;
 
     LogService service;
 
     @BeforeEach
     void setUp() {
-        service = new LogService(accountDao, logDao);
+        service = ServiceTestHelper.createWithMocks(LogService.class, java.util.Map.of(
+            "logDao", logDao
+        ));
     }
 
     @Test

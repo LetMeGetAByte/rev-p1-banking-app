@@ -3,27 +3,20 @@ package com.lmgbgpatr.service;
 import java.time.OffsetDateTime;
 
 
-import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.dto.ServiceResult;
 import com.lmgbgpatr.model.Log;
 
 public class LogService {
 
-    private final AccountDAO accountDao;
-    private final LogDAO logDao;
+    private static final LogService INSTANCE = new LogService();
 
-    LogService(AccountDAO accountDao, LogDAO logDao) {
-        this.accountDao = accountDao;
-        this.logDao = logDao;
-    }
+    private final LogDAO logDao = new LogDAO();
 
-    private static final class Holder {
-        static final LogService INSTANCE = new LogService(new AccountDAO(), new LogDAO());
-    }
+    private LogService() {}
 
     public static LogService instance() {
-        return Holder.INSTANCE;
+        return INSTANCE;
     }
 
     public ServiceResult addLog(int employeeId, String actionType, int affectedId, OffsetDateTime timestamp, String details) {

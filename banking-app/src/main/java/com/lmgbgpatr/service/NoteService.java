@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.NoteDAO;
 import com.lmgbgpatr.dao.TagDAO;
 import com.lmgbgpatr.dto.ServiceResult;
@@ -33,22 +32,15 @@ public class NoteService {
         "resolved"
     );
 
-    private final AccountDAO accountDao;
-    private final NoteDAO noteDao;
-    private final TagDAO tagDao;
+    private static final NoteService INSTANCE = new NoteService();
 
-    NoteService(AccountDAO accountDao, NoteDAO noteDao, TagDAO tagDao) {
-        this.accountDao = accountDao;
-        this.noteDao = noteDao;
-        this.tagDao = tagDao;
-    }
+    private final NoteDAO noteDao = new NoteDAO();
+    private final TagDAO tagDao = new TagDAO();
 
-    private static final class Holder {
-        static final NoteService INSTANCE = new NoteService(new AccountDAO(), new NoteDAO(), new TagDAO());
-    }
+    private NoteService() {}
 
     public static NoteService instance() {
-        return Holder.INSTANCE;
+        return INSTANCE;
     }
 
     public static String normalizeTag(String raw) {

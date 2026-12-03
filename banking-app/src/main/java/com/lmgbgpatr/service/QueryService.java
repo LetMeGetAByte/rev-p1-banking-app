@@ -21,27 +21,16 @@ import com.lmgbgpatr.model.Note;
 public class QueryService {
 
     private static final Logger logger = LoggerFactory.getLogger(QueryService.class);
+    private static final QueryService INSTANCE = new QueryService();
 
-    private static final QueryService INSTANCE = new QueryService(
-            new UserDAO(), new AccountDAO(), new TransactionDAO(), SessionContext.instance(), new LogDAO(), new NoteDAO());
+    private final UserDAO userDao = new UserDAO();
+    private final AccountDAO accountDao = new AccountDAO();
+    private final TransactionDAO transactionDao = new TransactionDAO();
+    private final LogDAO logDao = new LogDAO();
+    private final NoteDAO noteDao = new NoteDAO();
+    private final SessionContext state = SessionContext.instance();
 
-    private final UserDAO userDao;
-    private final AccountDAO accountDao;
-    private final TransactionDAO transactionDao;
-    private final LogDAO logDao;
-    private final NoteDAO noteDao;
-    private final SessionContext state;
-
-    /** Package-private so tests can inject mocks. */
-    public QueryService(UserDAO userDao, AccountDAO accountDao,
-                 TransactionDAO transactionDao, SessionContext state, LogDAO logDao, NoteDAO noteDao) {
-        this.userDao = userDao;
-        this.accountDao = accountDao;
-        this.transactionDao = transactionDao;
-        this.logDao = logDao;
-        this.noteDao = noteDao;
-        this.state = state;
-    }
+    private QueryService() {}
 
     private static Transaction censorTransaction(Transaction tx, Set<Long> ownedAccNos) {
         logger.info("Censoring tx {} for owned accounts: {}", tx, ownedAccNos);

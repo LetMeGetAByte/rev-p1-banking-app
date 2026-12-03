@@ -28,10 +28,7 @@ import com.lmgbgpatr.model.Account;
 /**
  * Pure unit tests: the DAO and the session are mocked, so no PostgreSQL is
  * needed. Account is built as a real record (closeAccount relies on
- * withCustID(..) behaving for real). Requires Mockito 5+.
- *
- * NOTE: assumes Account exposes id(), custID(), accNo(), type(), standing(),
- * balance(). Adjust names if your record differs.
+ * withCustID(..) behaving for real).
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -51,7 +48,10 @@ class AccountServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new AccountService(dao, session);
+        service = ServiceTestHelper.createWithMocks(AccountService.class, java.util.Map.of(
+            "dao", dao,
+            "state", session
+        ));
         when(session.id()).thenReturn(CUSTOMER_ID);
     }
 

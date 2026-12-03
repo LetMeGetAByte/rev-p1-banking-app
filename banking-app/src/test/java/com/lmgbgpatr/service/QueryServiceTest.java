@@ -27,10 +27,10 @@ import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.model.Account;
 import com.lmgbgpatr.model.Transaction;
 import com.lmgbgpatr.model.User;
+
 /**
  * Pure unit tests: every DAO and the session are mocked, so no PostgreSQL
- * (or MongoDB) is needed. Requires Mockito 5+ (inline mock maker) to mock
- * final classes / records such as Account and Transaction.
+ * (or MongoDB) is needed.
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -49,7 +49,14 @@ class QueryServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new QueryService(userDao, accountDao, transactionDao, session, logDao, noteDao);
+        service = ServiceTestHelper.createWithMocks(QueryService.class, java.util.Map.of(
+            "userDao", userDao,
+            "accountDao", accountDao,
+            "transactionDao", transactionDao,
+            "state", session,
+            "logDao", logDao,
+            "noteDao", noteDao
+        ));
     }
 
     private void asEmployee() {

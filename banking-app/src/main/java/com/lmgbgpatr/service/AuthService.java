@@ -11,27 +11,17 @@ import com.lmgbgpatr.model.User;
 
 public class AuthService {
 
-    private final UserDAO dao;
-    private final SessionContext state;
-    private final PasswordEncoder encoder;
+    private static final AuthService INSTANCE = new AuthService();
 
-    // package-private so tests can inject mocks
-    AuthService(UserDAO dao, SessionContext state, PasswordEncoder encoder) {
-        this.dao = dao;
-        this.state = state;
-        this.encoder = encoder;
-    }
+    private final UserDAO dao = new UserDAO();
+    private final SessionContext state = SessionContext.instance();
+    private final PasswordEncoder encoder =
+            PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
-    // lazy holder: real dependencies are only created on first real use
-    private static final class Holder {
-        static final AuthService INSTANCE = new AuthService(
-                new UserDAO(),
-                SessionContext.instance(),
-                PasswordEncoderFactories.createDelegatingPasswordEncoder());
-    }
+    private AuthService() {}
 
     public static AuthService instance() {
-        return Holder.INSTANCE;
+        return INSTANCE;
     }
 
     private static String normalizeName(String name) {

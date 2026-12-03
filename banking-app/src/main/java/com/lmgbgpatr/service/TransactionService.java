@@ -14,24 +14,15 @@ import com.lmgbgpatr.model.Transaction;
 public class TransactionService {
 
     private static final int NO_LIMIT_ACC_ID = 0;
+    private static final TransactionService INSTANCE = new TransactionService();
 
-    private final AccountDAO accountDao;
-    private final TransactionDAO transactionDao;
+    private final AccountDAO accountDao = new AccountDAO();
+    private final TransactionDAO transactionDao = new TransactionDAO();
 
-    // package-private so tests can inject mocks
-    TransactionService(AccountDAO accountDao, TransactionDAO transactionDao) {
-        this.accountDao = accountDao;
-        this.transactionDao = transactionDao;
-    }
-
-    // lazy holder: the DAOs are only created on first real use, not at class load
-    private static final class Holder {
-        static final TransactionService INSTANCE =
-            new TransactionService(new AccountDAO(), new TransactionDAO());
-    }
+    private TransactionService() {}
 
     public static TransactionService instance() {
-        return Holder.INSTANCE;
+        return INSTANCE;
     }
     
     public ServiceResult transfer(Account org, Account dest, BigDecimal amount, TransactionType type) {

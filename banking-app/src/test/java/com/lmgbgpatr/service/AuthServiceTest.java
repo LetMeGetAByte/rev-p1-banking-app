@@ -28,10 +28,6 @@ import com.lmgbgpatr.model.User;
  * Pure unit tests: the DAO, the session and the password encoder are mocked, so
  * no PostgreSQL is needed. A few tests use the real delegating encoder (it is
  * pure computation, no I/O) to prove that passwords are really hashed.
- * Requires Mockito 5+ and the constructor-injection refactor of AuthService.
- *
- * NOTE: assumes SessionContext exposes id(), password(), userData(),
- * isAuthorized(), setUserData(UserData), setID(int) and setLevel(UserLevel).
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -62,9 +58,17 @@ class AuthServiceTest {
 
     AuthService service;
 
+    private AuthService newAuthService(PasswordEncoder enc) {
+        return ServiceTestHelper.createWithMocks(AuthService.class, java.util.Map.of(
+            "dao", dao,
+            "state", session,
+            "encoder", enc
+        ));
+    }
+
     @BeforeEach
     void setUp() {
-        service = new AuthService(dao, session, encoder);
+        service = newAuthService(encoder);
         when(encoder.encode(anyString())).thenReturn(ENCODED);
         when(session.id()).thenReturn(USER_ID);
         when(session.password()).thenReturn(HASH);
@@ -284,7 +288,7 @@ class AuthServiceTest {
         @Test
         void storedPasswordIsAHashThatMatchesTheRawPassword() {
             PasswordEncoder real = PasswordEncoderFactories.createDelegatingPasswordEncoder();
-            AuthService realService = new AuthService(dao, session, real);
+            AuthService realService = newAuthService(real);
             stubFreshRegistration();
 
             realService.register(USERNAME, PASSWORD, "Alice", "Smith");
@@ -527,7 +531,7 @@ class AuthServiceTest {
         @Test
         void loginWorksWithRealEncoderHashes() {
             PasswordEncoder real = PasswordEncoderFactories.createDelegatingPasswordEncoder();
-            AuthService realService = new AuthService(dao, session, real);
+            AuthService realService = newAuthService(real);
             String realHash = real.encode(PASSWORD);
             when(dao.getByUsername(USERNAME))
                     .thenReturn(new User(USER_ID, USERNAME, realHash, "Alice", "Smith", UserLevel.CUSTOMER));

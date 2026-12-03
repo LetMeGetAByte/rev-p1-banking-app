@@ -16,18 +16,10 @@ public class AccountService {
     public static final Logger logger = LoggerFactory.getLogger(AccountService.class);
     private static final AccountService INSTANCE = new AccountService();
 
-    private final AccountDAO dao;
-    private final SessionContext state;
+    private final AccountDAO dao = new AccountDAO();
+    private final SessionContext state = SessionContext.instance();
 
-    private AccountService() {
-        this(new AccountDAO(), SessionContext.instance());
-    }
-
-    // package-private for tests
-    AccountService(AccountDAO dao, SessionContext state) {
-        this.dao = dao;
-        this.state = state;
-    }
+    private AccountService() {}
 
     public static AccountService instance() {
         return INSTANCE;
