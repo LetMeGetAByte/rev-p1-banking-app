@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.bson.Document;
+import org.bson.conversions.Bson;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,6 +20,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
 
@@ -114,6 +116,28 @@ public class TagDAO implements DataAccessObject<Tag> {
             return false;
         }
         return true;
+    }
+
+    public List<Tag> getByPart(String part) {
+        logger.info("Getting tag by like part: {}", part);
+        List<Tag> tagList = new ArrayList<>();
+        try (MongoClient mongoClient = MongoClients.create(uri)) {
+            MongoDatabase database = mongoClient.getDatabase("Banking-cluster");
+            MongoCollection<Document> collection = database.getCollection("TagCollection");
+
+            String regex = String.format("%s.*^", part);
+            Bson caseInsensitive = Filters.regex("tag", regex, "i");
+            
+            for (Document doc : collection.find(caseInsensitive).forEach(doc -> System.out.println(doc.toJson()))) {
+                tagList.add(pack(doc));
+            }
+            return tagList;
+            
+        } catch (MongoException e) {
+            logger.warn("Failed to get tag by like part: {}", part, e);
+        }
+
+        return null;
     }
 
 }
