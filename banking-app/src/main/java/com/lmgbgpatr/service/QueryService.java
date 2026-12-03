@@ -1,6 +1,5 @@
 package com.lmgbgpatr.service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -11,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import com.lmgbgpatr.dao.AccountDAO;
 import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.dao.NoteDAO;
-import com.lmgbgpatr.dao.LogDAO;
 import com.lmgbgpatr.dao.TransactionDAO;
 import com.lmgbgpatr.dao.UserDAO;
 import com.lmgbgpatr.model.Account;
