@@ -8,12 +8,34 @@ import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.ViewState;
 import com.lmgbgpatr.ui.widgets.AccountManager;
 import com.lmgbgpatr.ui.widgets.dashboard.ProfileManager;
+import com.lmgbgpatr.ui.widgets.service.LogViewer;
+import com.lmgbgpatr.ui.widgets.service.NoteViewer;
 import com.lmgbgpatr.ui.widgets.service.UserManager;
 
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.event.EventResult;
+import dev.tamboui.tui.event.KeyCode;
+import dev.tamboui.tui.event.KeyEvent;
 
 public class DashboardView extends Renderable {
+
+    private static final String[] EMPLOYEE_PANES = {
+        UserManager.USER_TREE_ID,
+        NoteViewer.DASHBOARD_TREE_ID,
+        LogViewer.LOG_TREE_ID
+    };
+    private static int activePane = 0;
+
+    private static EventResult handleEmployeePaneSwitch(KeyEvent event) {
+        if (!ctx.peekView().equals(ViewState.Dashboard)) return EventResult.UNHANDLED;
+
+        if (event.isKey(KeyCode.F2)) {
+            activePane = (activePane + 1) % EMPLOYEE_PANES.length;
+            ctx.focus(EMPLOYEE_PANES[activePane]);
+            return EventResult.HANDLED;
+        }
+        return EventResult.UNHANDLED;
+    }
 
     private static Element renderCustomer() {
         return row(
@@ -25,7 +47,11 @@ public class DashboardView extends Renderable {
 
     private static Element renderEmployee() {
         return row(
-            UserManager.render()
+            UserManager.render(DashboardView::handleEmployeePaneSwitch),
+            column(
+                NoteViewer.render(DashboardView::handleEmployeePaneSwitch),
+                LogViewer.render(DashboardView::handleEmployeePaneSwitch)
+            ).fill()
         ).fill();
     }
     
@@ -40,6 +66,9 @@ public class DashboardView extends Renderable {
         .onKeyEvent(event -> {
             if (event.isCancel() && ctx.peekView().equals(ViewState.Dashboard)) {
                 ctx.quit();
+                return EventResult.HANDLED;
+            } else if (ctx.authService().isEmployee() && event.isKey(KeyCode.F2)) {
+                return handleEmployeePaneSwitch(event);
             }
 
             return EventResult.UNHANDLED;

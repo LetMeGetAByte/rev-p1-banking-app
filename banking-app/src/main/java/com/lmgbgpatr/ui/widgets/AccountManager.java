@@ -6,22 +6,21 @@ import static dev.tamboui.toolkit.Toolkit.panel;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 import com.lmgbgpatr.model.Account;
-import com.lmgbgpatr.model.User;
 import com.lmgbgpatr.ui.Renderable;
 import com.lmgbgpatr.ui.states.ViewState;
 
 import dev.tamboui.style.Color;
 import dev.tamboui.toolkit.element.Element;
 import dev.tamboui.toolkit.elements.ListElement;
-import dev.tamboui.toolkit.elements.Panel;
 import dev.tamboui.toolkit.event.EventResult;
 import dev.tamboui.tui.event.KeyEvent;
 
 public class AccountManager extends Renderable {
 
-    private static final String ACCOUNT_MANAGER_ID = "account-manager-widget";
+    public static final String ACCOUNT_MANAGER_ID = "account-manager-widget";
 
     private static List<Account> accounts = List.of();
     private static List<Account> rowAccounts = List.of();
@@ -31,6 +30,7 @@ public class AccountManager extends Renderable {
     private static boolean createEnabled = true;
     private static int createRowIndex = -1;
     private static long lastCacheVersion = -1;
+    private static int lastUserID = Integer.MIN_VALUE;
 
     private static int width;
 
@@ -42,18 +42,33 @@ public class AccountManager extends Renderable {
         AccountManager.width = width;
     }
 
+    public static Account getSelectedAccount() {
+        if (accountsList != null) {
+            int sel = accountsList.selected();
+            if (sel >= 0 && sel < rowAccounts.size()) {
+                Account direct = rowAccounts.get(sel);
+                if (direct != null) {
+                    return direct;
+                }
+            }
+        }
+        return accounts.isEmpty() ? null : accounts.getFirst();
+    }
+
     private static String obfuscateAccNo(long accNo) {
         long lastFour = Math.abs(accNo % 10000);
         return String.format("X-XXXX-XXXX-XXXX-%04d", lastFour);
     }
 
     private static String formatAccountRow(Account acc) {
-        String maskedNo = obfuscateAccNo(acc.accNo());
+        boolean isEmployee = ctx.authService().isEmployee();
+        String accNoDisplay = isEmployee ? String.valueOf(acc.accNo()) : obfuscateAccNo(acc.accNo());
         String balance = acc.balance() != null
                 ? "$" + acc.balance().setScale(2, RoundingMode.HALF_UP).toPlainString()
                 : "$0.00";
         String standing = acc.standing() != null ? acc.standing().toString() : "UNKNOWN";
-        return String.format("  %s | %s | %s", maskedNo, balance, standing);
+        String flagSuffix = (isEmployee && ctx.cache().isAccountFlagged(acc.id())) ? " | [FLAGGED]" : "";
+        return String.format("  %s | %s | %s%s", accNoDisplay, balance, standing, flagSuffix);
     }
 
     private static void appendSection(
@@ -77,8 +92,13 @@ public class AccountManager extends Renderable {
         }
     }
 
-    private static EventResult handleKey(KeyEvent event) {
+    private static EventResult handleKey(KeyEvent event, Function<KeyEvent, EventResult> externalKey) {
         if (!ctx.peekView().equals(parentView)) return EventResult.UNHANDLED;
+
+        if (externalKey != null) {
+            EventResult ext = externalKey.apply(event);
+            if (ext == EventResult.HANDLED) return ext;
+        }
 
         if (event.isCancel() && parentView.equals(ViewState.Service)) {
             reset();
@@ -93,7 +113,7 @@ public class AccountManager extends Renderable {
                 return EventResult.UNHANDLED;
             }
 
-            if (sel == createRowIndex + (createEnabled ? 0 : 1)) {
+            if (createEnabled && sel == createRowIndex) {
                 ctx.pushView(ViewState.Creation);
             } else {
                 Account selected = rowAccounts.get(sel);
@@ -122,14 +142,21 @@ public class AccountManager extends Renderable {
         accounts = List.of();
         rowAccounts = List.of();
         accountsList = null;
+        lastUserID = Integer.MIN_VALUE;
+        width = 0;
     }
 
     public static Element render() {
+        return render(null);
+    }
+
+    public static Element render(Function<KeyEvent, EventResult> externalKey) {
         int userID = ctx.getSelectedUserID();
         ctx.registerID(parentView, ACCOUNT_MANAGER_ID);
 
-        if (accountsList == null || lastCacheVersion != ctx.cache().version()) {
+        if (accountsList == null || lastCacheVersion != ctx.cache().version() || lastUserID != userID) {
             lastCacheVersion = ctx.cache().version();
+            lastUserID = userID;
             accounts =
                 ctx
                     .cache()
@@ -176,9 +203,7 @@ public class AccountManager extends Renderable {
                     .mapToInt(String::length)
                     .max()
                     .orElse("[+] Create Account".length()) + 4;
-            if (width <= 0) {
-                width = contentWidth;
-            }
+            width = Math.max(width, contentWidth);
 
             accountsList =
                 list(labels)
@@ -194,7 +219,7 @@ public class AccountManager extends Renderable {
 
         return panel(
             "Account Manager",
-            accountsList.onKeyEvent(AccountManager::handleKey)
+            accountsList.onKeyEvent(e -> handleKey(e, externalKey))
         ).fill();
     }
 }

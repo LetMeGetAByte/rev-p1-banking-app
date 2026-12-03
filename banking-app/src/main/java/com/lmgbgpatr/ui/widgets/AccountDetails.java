@@ -22,11 +22,14 @@ public class AccountDetails extends Renderable {
     private static Account account;
 
     private static String getStanding() {
-        if (account.standing() == null) {
+        if (account == null || account.standing() == null) {
             return "UNKNOWN";
         }
 
-        if (account.standing().equals(AccountStanding.FROZEN) && (prevAccount == null || !prevAccount.equals(account))) {
+        boolean isEmployee = ctx.authService().isEmployee();
+        if (!isEmployee
+                && account.standing().equals(AccountStanding.FROZEN)
+                && (prevAccount == null || !prevAccount.equals(account))) {
             ctx.postNotify(
                 new NotifyState(
                     "Warning",
@@ -36,7 +39,11 @@ public class AccountDetails extends Renderable {
             );
         }
 
-        return account.standing().toString();
+        String standing = account.standing().toString();
+        if (isEmployee && ctx.cache().isAccountFlagged(account.id())) {
+            standing += " [FLAGGED]";
+        }
+        return standing;
     }
 
     private static String formatAccountType(AccountType type) {
@@ -55,6 +62,9 @@ public class AccountDetails extends Renderable {
     }
 
     public static int getWidth() {
+        if (account == null) {
+            return 24;
+        }
         String typeString = formatAccountType(account.type());
         String accNoString = String.valueOf(account.accNo());
         String balanceString = formatBalance(account.balance());
@@ -81,6 +91,10 @@ public class AccountDetails extends Renderable {
                 .filter(acc -> acc.id() == accountID)
                 .findFirst()
                 .orElse(prevAccount);
+
+        if (account == null) {
+            return table().rows(Row.from("Account:", "Unavailable"));
+        }
 
         String typeString = formatAccountType(account.type());
         String accNoString = String.valueOf(account.accNo());

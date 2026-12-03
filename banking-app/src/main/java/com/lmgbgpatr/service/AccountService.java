@@ -117,4 +117,49 @@ public class AccountService {
             );
         }
     }
+
+    public ServiceResult freezeAccount(int id) {
+        return setStanding(id, AccountStanding.FROZEN);
+    }
+
+    public ServiceResult unfreezeAccount(int id) {
+        return setStanding(id, AccountStanding.GOOD);
+    }
+
+    private ServiceResult setStanding(int id, AccountStanding target) {
+        logger.info("Setting standing for account {} to {}", id, target);
+        if (!state.isEmployee()) {
+            return new ServiceResult("Account", "Unauthorized action attempted.", false);
+        }
+
+        Account account = dao.getByID(id);
+        if (account == null) {
+            return new ServiceResult("Account", "Could not find the associated account.", false);
+        }
+
+        if (account.standing() == AccountStanding.CLOSED) {
+            return new ServiceResult("Account", "Cannot change standing of a closed account.", false);
+        }
+
+        if (account.standing() == target) {
+            String msg = target == AccountStanding.FROZEN
+                    ? "Account is already frozen."
+                    : "Account is already active.";
+            return new ServiceResult("Account", msg, false);
+        }
+
+        boolean status = dao.updateAccount(account.withStanding(target));
+        if (status) {
+            String msg = target == AccountStanding.FROZEN
+                    ? "Account has been frozen."
+                    : "Account has been unfrozen.";
+            return new ServiceResult("Account", msg, true);
+        }
+
+        return new ServiceResult(
+            "Account",
+            "An error occurred while updating the account standing. Please try again later.",
+            false
+        );
+    }
 }

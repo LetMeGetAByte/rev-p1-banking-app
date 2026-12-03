@@ -97,10 +97,18 @@ public class QueryService {
     }
 
     public List<Log> getLogs() {
-        return logDao.getAll();
+        if (!state.isEmployee()) {
+            return List.of();
+        }
+        List<Log> logs = logDao.getAll();
+        return logs != null ? logs : List.of();
     }
 
     public List<Note> getNotes() {
-        return noteDao.getAll();
+        if (!state.isEmployee()) {
+            return List.of();
+        }
+        List<Note> notes = noteDao.getAll();
+        return notes != null ? notes : List.of();
     }
 }

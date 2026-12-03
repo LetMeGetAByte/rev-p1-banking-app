@@ -75,6 +75,10 @@ public class AuthService {
         return state.isEmployee();
     }
 
+    public int getUserID() {
+        return state.id();
+    }
+
     public UserData getUserData() {
         return state.userData();
     }

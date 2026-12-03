@@ -46,12 +46,21 @@ public class TxViewer extends Renderable {
     private static Account account;
     private static List<Transaction> txs = List.of();
     private static List<TreeNode<String>> rootNodes = List.of();
+    private static Map<TreeNode<String>, Integer> nodeTxIDs = Map.of();
     private static TreeElement<String> txTree;
     private static long lastCacheVersion = -1;
+
+    public static Integer getSelectedTransactionID() {
+        if (txTree == null || txTree.selectedNode() == null) {
+            return null;
+        }
+        return nodeTxIDs.get(txTree.selectedNode());
+    }
 
     private static TreeElement<String> generateHydratedTree() {
         logger.info("Generating hydrated tree");
         List<TreeNode<String>> roots = new ArrayList<>();
+        Map<TreeNode<String>, Integer> txMap = new java.util.IdentityHashMap<>();
 
         TreeElement<String> tree = tree();
         tree.id(TREE_ID)
@@ -64,6 +73,7 @@ public class TxViewer extends Renderable {
 
         if (account == null || txs == null || txs.isEmpty()) {
             rootNodes = roots;
+            nodeTxIDs = txMap;
             return tree;
         }
 
@@ -78,6 +88,8 @@ public class TxViewer extends Renderable {
                         LinkedHashMap::new,
                         Collectors.toList()
                 ));
+
+        boolean isEmployee = ctx.authService().isEmployee();
 
         txsByDate.forEach((date, dayTxs) -> {
             TreeNode<String> dateNode = TreeNode.of(date.format(dateFmt));
@@ -103,24 +115,38 @@ public class TxViewer extends Renderable {
                 String summary = String.format("%s | %s | %s", time, typeLabel, formattedAmount);
 
                 TreeNode<String> txNode = TreeNode.of(summary);
-                txNode.add(TreeNode.of("type", typeLabel).leaf());
-                txNode.add(TreeNode.of("amount", formattedAmount).leaf());
-                txNode.add(TreeNode.of("balance", balanceText).leaf());
+                txMap.put(txNode, tx.id());
+
+                if (isEmployee) {
+                    TreeNode<String> idLeaf = TreeNode.of("id", String.valueOf(tx.id())).leaf();
+                    txMap.put(idLeaf, tx.id());
+                    txNode.add(idLeaf);
+                }
+
+                TreeNode<String> typeLeaf = TreeNode.of("type", typeLabel).leaf();
+                TreeNode<String> amountLeaf = TreeNode.of("amount", formattedAmount).leaf();
+                TreeNode<String> balanceLeaf = TreeNode.of("balance", balanceText).leaf();
+                txMap.put(typeLeaf, tx.id());
+                txMap.put(amountLeaf, tx.id());
+                txMap.put(balanceLeaf, tx.id());
+                txNode.add(typeLeaf);
+                txNode.add(amountLeaf);
+                txNode.add(balanceLeaf);
 
                 if (!isDeposit && !isWithdrawal) {
                     long counterpartyNo = outgoing ? tx.destNO() : tx.orgNO();
                     if (counterpartyNo > 0 && counterpartyNo != account.accNo()) {
                         String directionLabel = outgoing ? "to" : "from";
-                        txNode.add(
-                            TreeNode.of(
-                                directionLabel,
-                                String.format(
-                                    "%s%04d",
-                                    ctx.authService().isEmployee() ? "" : "...",
-                                    counterpartyNo
-                                )
-                            ).leaf()
-                        );
+                        TreeNode<String> cpLeaf = TreeNode.of(
+                            directionLabel,
+                            String.format(
+                                "%s%04d",
+                                isEmployee ? "" : "...",
+                                counterpartyNo
+                            )
+                        ).leaf();
+                        txMap.put(cpLeaf, tx.id());
+                        txNode.add(cpLeaf);
                     }
                 }
 
@@ -132,6 +158,7 @@ public class TxViewer extends Renderable {
         });
 
         rootNodes = roots;
+        nodeTxIDs = txMap;
         return tree;
     }
 
@@ -225,7 +252,7 @@ public class TxViewer extends Renderable {
 
         return panel(
             "Transactions",
-            txTree
+            applyTreeFocus(txTree, TREE_ID)
         )
         .rounded()
         .length(panelHeight);

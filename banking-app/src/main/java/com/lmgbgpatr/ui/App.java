@@ -7,6 +7,8 @@ import java.util.Iterator;
 
 import com.lmgbgpatr.service.AccountService;
 import com.lmgbgpatr.service.AuthService;
+import com.lmgbgpatr.service.LogService;
+import com.lmgbgpatr.service.NoteService;
 import com.lmgbgpatr.service.QueryService;
 import com.lmgbgpatr.service.TransactionService;
 import com.lmgbgpatr.ui.states.AppState;
@@ -33,6 +35,8 @@ public class App extends ToolkitApp implements AppContext {
     private final TransactionService txService = TransactionService.instance();
     private final AccountService accountService = AccountService.instance();
     private final QueryService queryService = QueryService.instance();
+    private final NoteService noteService = NoteService.instance();
+    private final LogService logService = LogService.instance();
     private final QueryCache cache = QueryCache.instance();
 
     private ViewStack viewStack;
@@ -71,6 +75,14 @@ public class App extends ToolkitApp implements AppContext {
         return queryService;
     }
 
+    public NoteService noteService() {
+        return noteService;
+    }
+
+    public LogService logService() {
+        return logService;
+    }
+
     public QueryCache cache() {
         return cache;
     }
@@ -101,6 +113,10 @@ public class App extends ToolkitApp implements AppContext {
 
     public void focus(String id) {
         viewStack.focus(id);
+    }
+
+    public boolean isFocused(String id) {
+        return viewStack != null && viewStack.isFocused(id);
     }
 
     public ViewState peekView() {
